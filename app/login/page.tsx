@@ -1,14 +1,14 @@
-// Demo login — sign-in with password for client accounts and admin panel.
 "use client";
 
 import { Suspense, useState, useEffect } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
 const DEMO_USERS = [
-  { email: "natalia@demo.ca", password: "password123", name: "Наталя · Toronto (client)", emoji: "💼", role: "client" },
-  { email: "priya@demo.ca", password: "password123", name: "Priya · Vancouver (client)", emoji: "🌱", role: "client" },
-  { email: "david@demo.ca", password: "password123", name: "David · Ottawa (client)", emoji: "❤️", role: "client" },
-  { email: "sofia@demo.ca", password: "admin123", name: "Sofia · Banff (owner/admin)", emoji: "👑", role: "admin" },
+  { email: "natalia@demo.ca", password: "password123", name: "Наталя · Toronto", role: "client" as const },
+  { email: "priya@demo.ca", password: "password123", name: "Priya · Vancouver (first visit)", role: "client" as const },
+  { email: "david@demo.ca", password: "password123", name: "David · Ottawa", role: "client" as const },
+  { email: "sofia@demo.ca", password: "admin123", name: "Sofia · Banff (owner)", role: "admin" as const },
 ];
 
 function LoginForm() {
@@ -33,7 +33,7 @@ function LoginForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) {
-      setError("Please enter both email and password");
+      setError("Please enter both email and password.");
       return;
     }
 
@@ -64,7 +64,7 @@ function LoginForm() {
 
   const selectPersona = (u: (typeof DEMO_USERS)[number]) => {
     if (isAdminLogin && u.role !== "admin") {
-      setError(`Access denied: ${u.name} is a client account and cannot log in to the admin panel.`);
+      setError(`Access denied: ${u.name} is a client account and cannot sign in to the admin portal.`);
       return;
     }
     setError(null);
@@ -73,83 +73,85 @@ function LoginForm() {
   };
 
   return (
-    <div className="w-full max-w-sm">
-      <div className="mb-6 text-center">
-        <span className="inline-grid h-14 w-14 place-items-center rounded-full bg-pine text-3xl">
-          {isAdminLogin ? "👑" : "🏔️"}
-        </span>
-        <h1 className="mt-3 text-xl font-bold text-forest">
-          {isAdminLogin ? "Admin Portal Sign In" : "Spa Account Sign In"}
+    <div style={{ width: "min(100%, 440px)" }} className="spa-stack">
+      <div className="spa-stack-xs">
+        <Link href="/en" className="nav__logo">
+          <span className="mark" data-mark="dots" aria-hidden="true" />
+          Rocky Mountain Serenity
+        </Link>
+        <h1 style={{ marginTop: "var(--s-4)", fontSize: "var(--t-h2)" }}>
+          {isAdminLogin ? "Owner portal sign in" : "Account sign in"}
         </h1>
-        <p className="mt-1 text-sm text-forest/60">
+        <p className="t-small muted">
           {isAdminLogin
-            ? "Restricted area. Only owner/admin accounts can access the admin dashboard."
-            : "Sign in with your email and password to manage bookings and profile."}
+            ? "Owner and admin accounts only."
+            : "Sign in to manage bookings, vouchers, and provincial tax defaults."}
         </p>
       </div>
 
       {isAdminLogin && (
-        <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
-          🔒 <strong>Owner/Admin only:</strong> Client accounts are not permitted to log in to the administration portal.
+        <div className="spa-alert">
+          <strong>Owner access required:</strong> Client accounts cannot open the administration dashboard.
         </div>
       )}
 
-      {/* Main Login Form */}
-      <form onSubmit={handleSubmit} className="space-y-3 rounded-2xl border border-sand bg-white p-4 shadow-xs">
+      <form onSubmit={handleSubmit} className="spa-surface spa-stack-sm">
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wide text-forest/70">Email</label>
+          <label htmlFor="login-email" className="spa-label">
+            Email
+          </label>
           <input
+            id="login-email"
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@demo.ca"
-            className="mt-1 h-11 w-full rounded-xl border border-sand bg-cream/50 px-3 text-sm text-forest outline-none transition focus:border-pine focus:bg-white"
+            className="spa-input"
           />
         </div>
 
         <div>
-          <div className="flex items-center justify-between">
-            <label className="block text-xs font-semibold uppercase tracking-wide text-forest/70">Password</label>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "var(--s-2)" }}>
+            <label htmlFor="login-password" className="spa-label" style={{ marginBottom: 0 }}>
+              Password
+            </label>
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="text-xs text-pine hover:underline cursor-pointer"
+              style={{
+                background: "none",
+                border: 0,
+                padding: 0,
+                fontSize: "var(--t-label)",
+                color: "var(--ink)",
+                textDecoration: "underline",
+                cursor: "pointer",
+              }}
             >
               {showPassword ? "Hide" : "Show"}
             </button>
           </div>
           <input
+            id="login-password"
             type={showPassword ? "text" : "password"}
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
-            className="mt-1 h-11 w-full rounded-xl border border-sand bg-cream/50 px-3 text-sm text-forest outline-none transition focus:border-pine focus:bg-white"
+            className="spa-input"
           />
         </div>
 
-        {error && (
-          <div className="rounded-xl bg-red-50 p-2.5 text-xs font-medium text-red-700">
-            ⚠️ {error}
-          </div>
-        )}
+        {error && <div className="spa-alert spa-alert--error">{error}</div>}
 
-        <button
-          type="submit"
-          disabled={busy}
-          className="mt-2 flex h-12 w-full items-center justify-center rounded-xl bg-forest text-sm font-bold text-cream transition hover:bg-forest/90 disabled:opacity-50 cursor-pointer"
-        >
-          {busy ? "Signing in…" : isAdminLogin ? "Log In as Admin" : "Sign In"}
+        <button type="submit" disabled={busy} className="spa-btn spa-btn--full">
+          {busy ? "Signing in…" : isAdminLogin ? "Sign in as owner" : "Sign in"}
         </button>
       </form>
 
-      {/* Persona Quick-Fill */}
-      <div className="mt-5 space-y-2">
-        <p className="text-center text-xs font-semibold text-forest/60">
-          Demo personas (click to pre-fill credentials):
-        </p>
-        <div className="grid grid-cols-1 gap-1.5">
+      <div className="spa-stack-xs">
+        <p className="t-label muted">Quick-fill demo accounts</p>
+        <div style={{ display: "grid", gap: "var(--s-2)" }}>
           {DEMO_USERS.map((u) => {
             const isRestrictedClient = isAdminLogin && u.role !== "admin";
             const isSelected = email === u.email;
@@ -159,35 +161,37 @@ function LoginForm() {
                 type="button"
                 onClick={() => selectPersona(u)}
                 disabled={busy}
-                className={`flex items-center gap-3 rounded-xl border px-3 py-2 text-left text-xs transition cursor-pointer ${
-                  isRestrictedClient
-                    ? "border-sand/40 bg-sand/10 opacity-50 hover:opacity-75"
-                    : isSelected
-                    ? "border-pine bg-pine/10 font-bold"
-                    : "border-sand bg-white hover:border-pine/40"
-                }`}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "12px",
+                  padding: "12px 16px",
+                  border: isSelected ? "1px solid var(--action)" : "1px solid var(--line-strong)",
+                  background: isSelected ? "var(--surface)" : "var(--bg)",
+                  opacity: isRestrictedClient ? 0.5 : 1,
+                  textAlign: "left",
+                  cursor: "pointer",
+                }}
               >
-                <span className="text-lg">{u.emoji}</span>
-                <span className="flex-1 truncate">
-                  <span className="block font-semibold text-forest">{u.name}</span>
-                  <span className="block text-[11px] text-forest/50">
-                    {u.email} · pass: <code className="bg-sand/40 px-1 rounded">{u.password}</code>
+                <span>
+                  <span style={{ display: "block", fontWeight: 500, fontSize: "var(--t-small)" }}>{u.name}</span>
+                  <span style={{ display: "block", fontSize: "var(--t-label)", color: "var(--muted)" }}>
+                    {u.email} · {u.password}
                   </span>
                 </span>
-                {u.role === "admin" && (
-                  <span className="rounded bg-forest/10 px-1.5 py-0.5 text-[10px] font-bold text-forest">
-                    ADMIN
-                  </span>
-                )}
-                {isRestrictedClient && (
-                  <span className="text-[10px] text-amber-700">
-                    No admin access
-                  </span>
-                )}
+                {u.role === "admin" && <span className="spa-tag spa-tag--inv">Admin</span>}
               </button>
             );
           })}
         </div>
+      </div>
+
+      <div>
+        <Link href="/en" className="spa-back">
+          <span aria-hidden="true">←</span>
+          <span>Back to spa</span>
+        </Link>
       </div>
     </div>
   );
@@ -195,10 +199,19 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-cream px-4 py-8">
-      <Suspense fallback={<div className="text-forest/50">Loading…</div>}>
+    <main
+      id="top"
+      style={{
+        minHeight: "100svh",
+        display: "grid",
+        placeItems: "center",
+        padding: "var(--s-7) var(--gut)",
+        background: "var(--bg)",
+      }}
+    >
+      <Suspense fallback={<div className="muted">Loading…</div>}>
         <LoginForm />
       </Suspense>
-    </div>
+    </main>
   );
 }

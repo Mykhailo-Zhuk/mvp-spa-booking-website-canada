@@ -1,7 +1,5 @@
 "use client";
 
-// EN/FR switcher (US#2, Task 2.1). Swaps the locale segment in the URL via Next client
-// navigation — no page reload, matching the plan's History API requirement.
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
 import { LOCALES, type Locale } from "@/lib/i18n";
@@ -13,11 +11,21 @@ function swapLocale(pathname: string, locale: Locale): string {
   return segments.join("/") || `/${locale}`;
 }
 
+const LABELS: Record<Locale, string> = {
+  en: "English",
+  fr: "Français",
+  uk: "Українська",
+};
+
 export default function LangSwitcher({ locale }: { locale: Locale }) {
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -33,25 +41,40 @@ export default function LangSwitcher({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div className="relative" ref={ref}>
+    <div style={{ position: "relative" }} ref={ref}>
       <button
+        type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label="Language / Langue"
-        className="flex h-11 min-w-11 items-center justify-center gap-1 rounded-full bg-sand px-3 text-sm font-semibold text-forest cursor-pointer transition hover:bg-sand/80"
+        aria-label="Language"
+        aria-expanded={open}
+        className="nav__link"
+        style={{ background: "none", border: 0, cursor: "pointer" }}
       >
-        🌐 <span className="hidden sm:inline">{locale.toUpperCase()}</span>
+        {locale.toUpperCase()}
+        <svg className="chev" viewBox="0 0 12 12" aria-hidden="true">
+          <path
+            d="M3 4.5l3 3 3-3"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
       </button>
       {open && (
-        <div className="absolute right-0 top-12 z-50 w-40 overflow-hidden rounded-2xl border border-sand bg-white shadow-xl">
+        <div className="nav__locale-menu" role="menu">
           {LOCALES.map((l) => (
             <button
               key={l}
+              type="button"
+              role="menuitem"
+              aria-current={l === locale ? "true" : undefined}
               onClick={() => choose(l)}
-              className={`block w-full px-4 py-3 text-left text-sm font-medium hover:bg-cream cursor-pointer transition ${
-                l === locale ? "bg-cream text-pine" : "text-forest"
-              }`}
+              className="nav__locale-option"
             >
-              {l === "en" ? "🇬🇧 English" : l === "fr" ? "🇫🇷 Français" : "🇺🇦 Українська"}
+              <span>{LABELS[l]}</span>
+              <span className="muted">{l.toUpperCase()}</span>
             </button>
           ))}
         </div>

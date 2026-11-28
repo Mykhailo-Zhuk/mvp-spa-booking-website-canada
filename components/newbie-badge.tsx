@@ -7,7 +7,7 @@ export default function NewbieBadge({ locale }: { locale: Locale }) {
     e.preventDefault();
     const el = document.getElementById("guest-guide");
     if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      el.scrollIntoView({ block: "start" });
       history.pushState(null, "", "#guest-guide");
     } else {
       window.location.hash = "#guest-guide";
@@ -15,12 +15,9 @@ export default function NewbieBadge({ locale }: { locale: Locale }) {
   };
 
   return (
-    <a
-      href="#guest-guide"
-      onClick={handleClick}
-      className="block cursor-pointer rounded-2xl border-2 border-gold bg-gold/15 px-4 py-3 text-sm font-semibold text-forest transition hover:bg-gold/25"
-    >
-      {t(locale, "guide.newbieBadge")} <span className="text-pine underline">{t(locale, "guide.seeGuide")} ↓</span>
+    <a href="#guest-guide" onClick={handleClick} className="spa-alert" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--s-4)", flexWrap: "wrap" }}>
+      <span style={{ fontWeight: 500 }}>{t(locale, "guide.newbieBadge").replace("🎓 ", "")}</span>
+      <span className="link">{t(locale, "guide.seeGuide")}</span>
     </a>
   );
 }

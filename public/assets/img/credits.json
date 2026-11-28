@@ -1,0 +1,288 @@
+{
+ "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "photos": [
+  {
+   "file": "photo-d88.webp",
+   "files": [
+    "photo-d88-500.webp",
+    "photo-d88-960.webp",
+    "photo-d88.webp"
+   ],
+   "id": "d88",
+   "alt": "Cream ceramic table lamp on a glossy side table, low sun throwing long shadows across a white wall",
+   "by": "LoMit",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Lamp_with_a_lampshade_illuminated_by_sunlight.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-m61880133.webp",
+   "files": [
+    "photo-m61880133-500.webp",
+    "photo-m61880133-960.webp",
+    "photo-m61880133.webp"
+   ],
+   "id": "m61880133",
+   "alt": "Cushions on a window seat under a white blind, a small lamp on the sill",
+   "by": "Irene van der Poel",
+   "licence": "CC0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Cozy_bed_by_a_windowsill_(Unsplash).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-m61777177.webp",
+   "files": [
+    "photo-m61777177-500.webp",
+    "photo-m61777177-960.webp",
+    "photo-m61777177.webp"
+   ],
+   "id": "m61777177",
+   "alt": "Stack of folded wool blankets, grey, lime and pale knit, on a dark wooden table in warm light",
+   "by": "Kelly Sikkema",
+   "licence": "CC0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Kelly_Sikkema_2016-03-09_(Unsplash).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f77635787-1280.webp",
+   "files": [
+    "photo-f77635787-500.webp",
+    "photo-f77635787-960.webp",
+    "photo-f77635787-1280.webp",
+    "photo-f77635787-780x975.webp"
+   ],
+   "id": "f77635787",
+   "alt": "Boom Lake - Banff",
+   "by": "Jakub Fryš",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Boom_Lake_-_Banff.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f90104854.webp",
+   "files": [
+    "photo-f90104854-500.webp",
+    "photo-f90104854-960.webp",
+    "photo-f90104854.webp"
+   ],
+   "id": "f90104854",
+   "alt": "Glacier Lake in Banff N.P",
+   "by": "BrettA343",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Glacier_Lake_in_Banff_N.P.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f94067875.webp",
+   "files": [
+    "photo-f94067875-500.webp",
+    "photo-f94067875-960.webp",
+    "photo-f94067875.webp"
+   ],
+   "id": "f94067875",
+   "alt": ". Bow Valley & River, Banff, Mount Rundle and Sulphur Mountain",
+   "by": "Khoshhat",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:._Bow_Valley_%26_River,_Banff,_Mount_Rundle_and_Sulphur_Mountain.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f61501320.webp",
+   "files": [
+    "photo-f61501320-500.webp",
+    "photo-f61501320-960.webp",
+    "photo-f61501320.webp"
+   ],
+   "id": "f61501320",
+   "alt": "Tamminiemi sauna interior",
+   "by": "Ypsilon from Finland",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Tamminiemi_sauna_interior.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f7996631.webp",
+   "files": [
+    "photo-f7996631-500.webp",
+    "photo-f7996631-960.webp",
+    "photo-f7996631.webp"
+   ],
+   "id": "f7996631",
+   "alt": "Smoke sauna stove Utsjoki",
+   "by": "MattiPaavola",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Smoke_sauna_stove_Utsjoki.JPG",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f78894098-960.webp",
+   "files": [
+    "photo-f78894098-500.webp",
+    "photo-f78894098-960.webp"
+   ],
+   "id": "f78894098",
+   "alt": "Sauna stove",
+   "by": "Tiia Monto",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Sauna_stove.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f4740515-960.webp",
+   "files": [
+    "photo-f4740515-500.webp",
+    "photo-f4740515-960.webp"
+   ],
+   "id": "f4740515",
+   "alt": "Wood-fired Hot Tub",
+   "by": "Mwanner",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Wood-fired_Hot_Tub.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f140851776-960.webp",
+   "files": [
+    "photo-f140851776-500.webp",
+    "photo-f140851776-960.webp"
+   ],
+   "id": "f140851776",
+   "alt": "Frozen steam on hot spring",
+   "by": "Marey0",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Frozen_steam_on_hot_spring.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f16699464.webp",
+   "files": [
+    "photo-f16699464-500.webp",
+    "photo-f16699464-960.webp",
+    "photo-f16699464.webp"
+   ],
+   "id": "f16699464",
+   "alt": "Massage at Witches Falls Cottages",
+   "by": "Daniela",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Massage_at_Witches_Falls_Cottages.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f195540995.webp",
+   "files": [
+    "photo-f195540995-500.webp",
+    "photo-f195540995-960.webp",
+    "photo-f195540995.webp"
+   ],
+   "id": "f195540995",
+   "alt": "Herbal Tea 01",
+   "by": "PagesAndPathsPH",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Herbal_Tea_01.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f126602542.webp",
+   "files": [
+    "photo-f126602542-500.webp",
+    "photo-f126602542-960.webp",
+    "photo-f126602542.webp"
+   ],
+   "id": "f126602542",
+   "alt": "Herbal tea in white mug",
+   "by": "Corn cheese",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Herbal_tea_in_white_mug.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f103743279.webp",
+   "files": [
+    "photo-f103743279-500.webp",
+    "photo-f103743279-960.webp",
+    "photo-f103743279.webp"
+   ],
+   "id": "f103743279",
+   "alt": "To the massage room",
+   "by": "Alvinategyeka",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:To_the_massage_room.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f103743281.webp",
+   "files": [
+    "photo-f103743281-500.webp",
+    "photo-f103743281-960.webp",
+    "photo-f103743281.webp"
+   ],
+   "id": "f103743281",
+   "alt": "Couples relaxation room at Emotions Spa Kampala",
+   "by": "Alvinategyeka",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Couples_relaxation_room_at_Emotions_Spa_Kampala.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-m61856012.webp",
+   "files": [
+    "photo-m61856012-500.webp",
+    "photo-m61856012-960.webp",
+    "photo-m61856012.webp"
+   ],
+   "id": "m61856012",
+   "alt": "A striped linen pillow on a white bed, a wall lamp and window light behind",
+   "by": "Nik Lanús",
+   "licence": "CC0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Buenos_Aires,_Argentina_(Unsplash_YMOHw3F1Hdk).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-m61847874.webp",
+   "files": [
+    "photo-m61847874-500.webp",
+    "photo-m61847874-960.webp",
+    "photo-m61847874.webp"
+   ],
+   "id": "m61847874",
+   "alt": "Grey linen on an unmade bed against white boarded walls",
+   "by": "Bekah Russom",
+   "licence": "CC0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Bekah_Russom_2017-04-02_(Unsplash).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-m61777357.webp",
+   "files": [
+    "photo-m61777357-500.webp",
+    "photo-m61777357-960.webp",
+    "photo-m61777357.webp"
+   ],
+   "id": "m61777357",
+   "alt": "Window above an unmade bed in grey striped linen, steam rising from the street outside",
+   "by": "Viktoria Hall-Waldhauser",
+   "licence": "CC0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Bedroom_window_(Unsplash).jpg",
+   "source": "Wikimedia Commons"
+  }
+ ]
+}

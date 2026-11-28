@@ -1,8 +1,5 @@
 "use client";
 
-// In-app notification bell (plan mobile-first: notifications duplicated in-app because
-// many Canadians disable push). Shows in-app notifications for the signed-in user,
-// with unread filtering, read status checkboxes, and notification history.
 import { useEffect, useState, useRef, useMemo } from "react";
 import { t, type Locale } from "@/lib/i18n";
 import { formatDateTime } from "@/lib/format";
@@ -30,7 +27,6 @@ export default function NotificationBell({ userId, locale }: { userId: string; l
   });
   const ref = useRef<HTMLDivElement>(null);
 
-  // Fetch notifications
   useEffect(() => {
     fetch(`/api/notifications?userId=${userId}&locale=${locale}`)
       .then((r) => r.json())
@@ -38,7 +34,6 @@ export default function NotificationBell({ userId, locale }: { userId: string; l
       .catch(() => {});
   }, [userId, locale]);
 
-  // Click outside listener
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const path = e.composedPath ? e.composedPath() : [];
@@ -82,144 +77,153 @@ export default function NotificationBell({ userId, locale }: { userId: string; l
   const historyItems = useMemo(() => items.filter((n) => readIds.has(n.id)), [items, readIds]);
 
   return (
-    <div className="relative" ref={ref}>
+    <div style={{ position: "relative" }} ref={ref}>
       <button
+        type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label="Notifications"
-        className="relative flex h-11 w-11 items-center justify-center rounded-full bg-sand text-xl cursor-pointer transition hover:bg-sand/80"
+        aria-label={t(locale, "notif.title")}
+        aria-expanded={open}
+        className="nav__link"
+        style={{ background: "none", border: 0, cursor: "pointer", position: "relative" }}
       >
-        🔔
-        {unreadItems.length > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-ember px-1 text-[10px] font-bold text-white shadow-xs">
-            {unreadItems.length}
-          </span>
-        )}
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+          <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        {unreadItems.length > 0 && <span className="spa-bell-count">{unreadItems.length}</span>}
       </button>
 
       {open && (
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="absolute right-0 top-12 z-50 w-84 max-w-[92vw] overflow-hidden rounded-2xl border border-sand bg-white shadow-xl"
-        >
-          {/* Header */}
-          <div className="border-b border-sand bg-cream p-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-forest">{t(locale, "notif.title")}</h3>
+        <div onClick={(e) => e.stopPropagation()} className="spa-bell-popover">
+          <div style={{ borderBottom: "1px solid var(--line)", background: "var(--surface)", padding: "12px 16px" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+              <span style={{ fontWeight: 500, fontSize: "var(--t-small)" }}>{t(locale, "notif.title")}</span>
               {activeTab === "unread" && unreadItems.length > 0 && (
                 <button
                   type="button"
                   onClick={markAllAsRead}
-                  className="text-[11px] font-semibold text-pine hover:underline cursor-pointer"
+                  style={{
+                    background: "none",
+                    border: 0,
+                    padding: 0,
+                    fontSize: "var(--t-label)",
+                    color: "var(--ink)",
+                    textDecoration: "underline",
+                    cursor: "pointer",
+                  }}
                 >
-                  ✓ {t(locale, "notif.markAllRead")}
+                  {t(locale, "notif.markAllRead")}
                 </button>
               )}
             </div>
 
-            {/* Tabs: Unread vs History */}
-            <div className="mt-2.5 flex rounded-xl border border-sand/70 bg-white p-0.5 text-xs font-semibold">
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", marginTop: "10px" }}>
               <button
                 type="button"
                 onClick={() => setActiveTab("unread")}
-                className={`flex-1 rounded-lg py-1.5 text-center transition cursor-pointer ${
-                  activeTab === "unread"
-                    ? "bg-sand/60 text-forest shadow-2xs"
-                    : "text-forest/60 hover:text-forest"
-                }`}
+                className={`spa-chip ${activeTab === "unread" ? "spa-chip--active" : ""}`}
+                style={{ minHeight: "36px" }}
               >
                 {t(locale, "notif.unread")} {unreadItems.length > 0 ? `(${unreadItems.length})` : ""}
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab("history")}
-                className={`flex-1 rounded-lg py-1.5 text-center transition cursor-pointer ${
-                  activeTab === "history"
-                    ? "bg-sand/60 text-forest shadow-2xs"
-                    : "text-forest/60 hover:text-forest"
-                }`}
+                className={`spa-chip ${activeTab === "history" ? "spa-chip--active" : ""}`}
+                style={{ minHeight: "36px" }}
               >
                 {t(locale, "notif.history")} {historyItems.length > 0 ? `(${historyItems.length})` : ""}
               </button>
             </div>
           </div>
 
-          {/* List Area */}
-          <div className="max-h-80 overflow-y-auto divide-y divide-sand/40">
+          <div style={{ maxHeight: "320px", overflowY: "auto" }}>
             {activeTab === "unread" ? (
               unreadItems.length === 0 ? (
-                <div className="px-4 py-8 text-center">
-                  <div className="text-3xl">🎉</div>
-                  <p className="mt-1 text-xs font-semibold text-forest/70">{t(locale, "notif.noUnread")}</p>
+                <div style={{ padding: "28px 16px", textAlign: "center", fontSize: "var(--t-small)", color: "var(--muted)" }}>
+                  <p>{t(locale, "notif.noUnread").replace(" 🎉", "")}</p>
                   {historyItems.length > 0 && (
                     <button
                       type="button"
                       onClick={() => setActiveTab("history")}
-                      className="mt-3 text-xs font-bold text-pine hover:underline cursor-pointer"
+                      className="link"
+                      style={{ background: "none", border: 0, marginTop: "10px", cursor: "pointer", fontSize: "var(--t-small)" }}
                     >
-                      {t(locale, "notif.history")} ({historyItems.length}) →
+                      {t(locale, "notif.history")} ({historyItems.length})
                     </button>
                   )}
                 </div>
               ) : (
                 unreadItems.map((n) => (
-                  <div key={n.id} className="p-3.5 transition hover:bg-cream/40">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
-                          <span className="h-2 w-2 shrink-0 rounded-full bg-ember animate-pulse" />
-                          <h4 className="text-xs font-bold text-forest truncate">{n.title}</h4>
-                        </div>
-                        <p className="mt-1 text-xs leading-relaxed text-forest/75">{n.body}</p>
-                        {n.createdAt && (
-                          <span className="mt-1.5 block text-[10px] text-forest/40">
-                            {formatDateTime(n.createdAt, locale)}
-                          </span>
-                        )}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => markAsRead(n.id)}
-                        title={t(locale, "notif.markAsRead")}
-                        aria-label={t(locale, "notif.markAsRead")}
-                        className="shrink-0 flex items-center gap-1 rounded-lg border border-sand bg-cream/70 px-2 py-1 text-[11px] font-semibold text-forest/80 transition hover:border-pine hover:bg-pine hover:text-white cursor-pointer"
-                      >
-                        ✓ <span className="hidden sm:inline">{t(locale, "notif.read")}</span>
-                      </button>
-                    </div>
-                  </div>
-                ))
-              )
-            ) : historyItems.length === 0 ? (
-              <div className="px-4 py-8 text-center">
-                <div className="text-3xl">📜</div>
-                <p className="mt-1 text-xs font-semibold text-forest/50">{t(locale, "notif.noHistory")}</p>
-              </div>
-            ) : (
-              historyItems.map((n) => (
-                <div key={n.id} className="p-3.5 bg-cream/20 transition hover:bg-cream/50">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1 opacity-75">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] text-pine font-bold">✓</span>
-                        <h4 className="text-xs font-semibold text-forest truncate">{n.title}</h4>
-                      </div>
-                      <p className="mt-1 text-xs leading-relaxed text-forest/70">{n.body}</p>
+                  <div
+                    key={n.id}
+                    style={{
+                      padding: "14px 16px",
+                      borderBottom: "1px solid var(--line)",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      gap: "12px",
+                    }}
+                  >
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ fontWeight: 500, fontSize: "var(--t-small)", color: "var(--ink)" }}>{n.title}</div>
+                      <p style={{ marginTop: "4px", fontSize: "var(--t-small)", color: "var(--muted)", lineHeight: 1.45 }}>
+                        {n.body}
+                      </p>
                       {n.createdAt && (
-                        <span className="mt-1.5 block text-[10px] text-forest/40">
+                        <span style={{ display: "block", marginTop: "6px", fontSize: "var(--t-label)", color: "var(--muted)" }}>
                           {formatDateTime(n.createdAt, locale)}
                         </span>
                       )}
                     </div>
                     <button
                       type="button"
-                      onClick={() => markAsUnread(n.id)}
-                      title={t(locale, "notif.markUnread")}
-                      aria-label={t(locale, "notif.markUnread")}
-                      className="shrink-0 rounded-lg border border-sand/60 bg-white px-2 py-1 text-[10px] font-medium text-forest/60 transition hover:border-forest/40 hover:text-forest cursor-pointer"
+                      onClick={() => markAsRead(n.id)}
+                      className="spa-btn spa-btn--outline spa-btn--sm"
+                      style={{ minHeight: "34px", alignSelf: "start" }}
                     >
-                      ↩
+                      {t(locale, "notif.read")}
                     </button>
                   </div>
+                ))
+              )
+            ) : historyItems.length === 0 ? (
+              <div style={{ padding: "28px 16px", textAlign: "center", fontSize: "var(--t-small)", color: "var(--muted)" }}>
+                {t(locale, "notif.noHistory")}
+              </div>
+            ) : (
+              historyItems.map((n) => (
+                <div
+                  key={n.id}
+                  style={{
+                    padding: "14px 16px",
+                    borderBottom: "1px solid var(--line)",
+                    background: "var(--surface)",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: "12px",
+                  }}
+                >
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ fontWeight: 500, fontSize: "var(--t-small)", color: "var(--ink)" }}>{n.title}</div>
+                    <p style={{ marginTop: "4px", fontSize: "var(--t-small)", color: "var(--muted)", lineHeight: 1.45 }}>
+                      {n.body}
+                    </p>
+                    {n.createdAt && (
+                      <span style={{ display: "block", marginTop: "6px", fontSize: "var(--t-label)", color: "var(--muted)" }}>
+                        {formatDateTime(n.createdAt, locale)}
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => markAsUnread(n.id)}
+                    aria-label={t(locale, "notif.markUnread")}
+                    className="spa-btn spa-btn--outline spa-btn--sm"
+                    style={{ minHeight: "34px", alignSelf: "start" }}
+                  >
+                    Undo
+                  </button>
                 </div>
               ))
             )}

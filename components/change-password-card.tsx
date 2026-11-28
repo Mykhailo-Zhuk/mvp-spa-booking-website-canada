@@ -27,14 +27,12 @@ export default function ChangePasswordCard({
       setMessage({ type: "error", text: t(locale, "profile.passwordMismatch") });
       return;
     }
-
     if (newPassword.length < 4) {
-      setMessage({ type: "error", text: "New password must be at least 4 characters long" });
+      setMessage({ type: "error", text: "New password must be at least 4 characters long." });
       return;
     }
 
     setBusy(true);
-
     try {
       const res = await fetch("/api/auth/change-password", {
         method: "POST",
@@ -62,80 +60,68 @@ export default function ChangePasswordCard({
   };
 
   return (
-    <div className="rounded-2xl border border-sand bg-white p-5 shadow-xs">
-      <div className="flex items-center justify-between border-b border-sand/60 pb-3">
-        <h2 className="text-base font-bold text-forest">
-          🔒 {title ?? t(locale, "profile.changePassword")}
+    <div className="spa-box spa-stack-sm">
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid var(--line)", paddingBottom: "var(--s-3)" }}>
+        <h2 style={{ fontSize: "var(--t-card)", fontWeight: 500 }}>
+          {title ?? t(locale, "profile.changePassword")}
         </h2>
         <button
           type="button"
           onClick={() => setShowPassword(!showPassword)}
-          className="text-xs font-semibold text-pine hover:underline cursor-pointer"
+          style={{ background: "none", border: 0, padding: 0, fontSize: "var(--t-label)", textDecoration: "underline", cursor: "pointer" }}
         >
-          {showPassword ? "Hide text" : "Show text"}
+          {showPassword ? "Hide" : "Show"}
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+      <form onSubmit={handleSubmit} className="spa-stack-sm">
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wide text-forest/70">
+          <label htmlFor="pw-current" className="spa-label">
             {t(locale, "profile.currentPassword")}
           </label>
           <input
+            id="pw-current"
             type={showPassword ? "text" : "password"}
             required
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
-            placeholder="••••••••"
-            className="mt-1 h-10 w-full rounded-xl border border-sand bg-cream/40 px-3 text-sm text-forest outline-none transition focus:border-pine focus:bg-white"
+            className="spa-input"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wide text-forest/70">
+          <label htmlFor="pw-new" className="spa-label">
             {t(locale, "profile.newPassword")}
           </label>
           <input
+            id="pw-new"
             type={showPassword ? "text" : "password"}
             required
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            placeholder="••••••••"
-            className="mt-1 h-10 w-full rounded-xl border border-sand bg-cream/40 px-3 text-sm text-forest outline-none transition focus:border-pine focus:bg-white"
+            className="spa-input"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wide text-forest/70">
+          <label htmlFor="pw-confirm" className="spa-label">
             {t(locale, "profile.confirmPassword")}
           </label>
           <input
+            id="pw-confirm"
             type={showPassword ? "text" : "password"}
             required
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            placeholder="••••••••"
-            className="mt-1 h-10 w-full rounded-xl border border-sand bg-cream/40 px-3 text-sm text-forest outline-none transition focus:border-pine focus:bg-white"
+            className="spa-input"
           />
         </div>
 
         {message && (
-          <div
-            className={`rounded-xl p-2.5 text-xs font-medium ${
-              message.type === "success"
-                ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                : "bg-red-50 text-red-700 border border-red-200"
-            }`}
-          >
-            {message.type === "success" ? "✅" : "⚠️"} {message.text}
-          </div>
+          <div className={`spa-alert ${message.type === "error" ? "spa-alert--error" : ""}`}>{message.text}</div>
         )}
 
-        <button
-          type="submit"
-          disabled={busy}
-          className="mt-2 flex h-11 w-full items-center justify-center rounded-xl bg-forest text-sm font-bold text-cream transition hover:bg-forest/90 disabled:opacity-50 cursor-pointer"
-        >
+        <button type="submit" disabled={busy} className="spa-btn spa-btn--full">
           {busy ? "Updating…" : t(locale, "profile.updatePassword")}
         </button>
       </form>

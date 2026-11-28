@@ -1,7 +1,5 @@
 "use client";
 
-// US#4 (Софія) — admin dashboard: burning slots, one-click flash sale with slider,
-// delivery stats, active promos with live countdown, and available services management.
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { t, tri, type Locale } from "@/lib/i18n";
@@ -20,16 +18,39 @@ interface AdminUser {
 }
 
 interface HotSlot {
-  id: string; startTime: string; startLabel: string; dayLabel: string; weekday: number; hour: number;
-  fillRate: number; price: number; originalPrice: number | null; isFlashSale: boolean;
-  service: { name: string; icon: string }; therapist: { name: string; avatarEmoji: string };
+  id: string;
+  startTime: string;
+  startLabel: string;
+  dayLabel: string;
+  weekday: number;
+  hour: number;
+  fillRate: number;
+  price: number;
+  originalPrice: number | null;
+  isFlashSale: boolean;
+  service: { name: string; icon: string };
+  therapist: { name: string; avatarEmoji: string };
 }
-interface ActivePromo { id: string; discountPercent: number; originalPrice: number; discountedPrice: number; endTime: string; service: string }
+interface ActivePromo {
+  id: string;
+  discountPercent: number;
+  originalPrice: number;
+  discountedPrice: number;
+  endTime: string;
+  service: string;
+}
 interface Stats {
-  revenue_today_label: string; flash_revenue_today: number; active_promos: ActivePromo[];
+  revenue_today_label: string;
+  flash_revenue_today: number;
+  active_promos: ActivePromo[];
   delivery: { push_delivered: number; sms_delivered: number; total: number };
 }
-interface DeliveryRes { targeted: number; push_delivered: number; sms_delivered: number; failed: number }
+interface DeliveryRes {
+  targeted: number;
+  push_delivered: number;
+  sms_delivered: number;
+  failed: number;
+}
 
 export interface AdminService {
   id: string;
@@ -54,7 +75,10 @@ export interface AdminService {
 const WEEKDAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const DURATIONS = [1, 2, 4, 8];
 const COMMON_CATEGORIES = ["massage", "ritual", "facial", "package"];
-const COMMON_ICONS = ["💆", "🪨", "🌿", "💪", "🌸", "🔥", "✨", "🧖", "🧘", "🍃"];
+
+function stripEmoji(s: string): string {
+  return s.replace(/^[\p{Emoji}\uFE0F\u200D]+\s*/u, "").replace(/\s*[\p{Emoji}\uFE0F\u200D]+$/u, "");
+}
 
 export default function AdminDashboard({ locale }: { locale: Locale }) {
   const [tab, setTab] = useState<"promos" | "services" | "schedule" | "settings">("promos");
@@ -76,7 +100,6 @@ export default function AdminDashboard({ locale }: { locale: Locale }) {
   const [toast, setToast] = useState<string>("");
   const [now, setNow] = useState(0);
 
-  // Services filtering & edit state
   const [serviceSearch, setServiceSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [expandedLangs, setExpandedLangs] = useState<Record<string, boolean>>({});
@@ -112,9 +135,15 @@ export default function AdminDashboard({ locale }: { locale: Locale }) {
   useEffect(() => {
     let cancelled = false;
     loadData()
-      .then(() => { if (!cancelled) setLoading(false); })
-      .catch(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
+      .then(() => {
+        if (!cancelled) setLoading(false);
+      })
+      .catch(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -135,6 +164,7 @@ export default function AdminDashboard({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     if (tab === "settings") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       loadUsers();
     }
   }, [tab]);
@@ -145,7 +175,6 @@ export default function AdminDashboard({ locale }: { locale: Locale }) {
 
     setResetBusy(true);
     setResetError(null);
-
     try {
       const res = await fetch("/api/auth/change-password", {
         method: "POST",
@@ -159,7 +188,7 @@ export default function AdminDashboard({ locale }: { locale: Locale }) {
       setResetBusy(false);
 
       if (res.ok) {
-        setToast(`✅ Password updated for ${resettingUser.name}`);
+        setToast(`Password updated for ${resettingUser.name}`);
         setTimeout(() => setToast(""), 4000);
         setResettingUser(null);
         setNewClientPassword("");
@@ -186,12 +215,12 @@ export default function AdminDashboard({ locale }: { locale: Locale }) {
     if (res.ok) {
       const d: DeliveryRes = data.notification_delivery ?? {};
       setToast(
-        `✅ Flash sale live: ${cad(data.discounted_price)} (was ${cad(data.original_price)}). ` +
-        `Push: ${d.push_delivered ?? 0}, SMS: ${d.sms_delivered ?? 0}, targeted: ${d.targeted ?? 0}`
+        `Flash sale live: ${cad(data.discounted_price)} (was ${cad(data.original_price)}). ` +
+          `Push: ${d.push_delivered ?? 0}, SMS: ${d.sms_delivered ?? 0}, targeted: ${d.targeted ?? 0}`
       );
       refresh();
     } else {
-      setToast(`❌ ${data.error ?? "Failed"}`);
+      setToast(data.error ?? "Failed");
     }
     setTimeout(() => setToast(""), 6000);
   };
@@ -245,15 +274,21 @@ export default function AdminDashboard({ locale }: { locale: Locale }) {
     setServiceError("");
 
     if (!serviceForm.nameEn.trim()) {
-      setServiceError(locale === "uk" ? "Вкажіть назву англійською" : locale === "fr" ? "Veuillez indiquer le nom en anglais" : "English name is required");
+      setServiceError(
+        locale === "uk"
+          ? "Вкажіть назву англійською"
+          : locale === "fr"
+            ? "Veuillez indiquer le nom en anglais"
+            : "English name is required"
+      );
       return;
     }
     if (serviceForm.basePrice <= 0) {
-      setServiceError(locale === "uk" ? "Ціна має бути більшою за 0" : locale === "fr" ? "Le prix doit être supérieur à 0" : "Price must be > 0");
+      setServiceError("Price must be greater than 0");
       return;
     }
     if (serviceForm.durationMin <= 0) {
-      setServiceError(locale === "uk" ? "Тривалість має бути більшою за 0" : locale === "fr" ? "La durée doit être supérieure à 0" : "Duration must be > 0");
+      setServiceError("Duration must be greater than 0");
       return;
     }
 
@@ -262,7 +297,6 @@ export default function AdminDashboard({ locale }: { locale: Locale }) {
       const isEdit = !isNewService && editingService;
       const url = isEdit ? `/api/admin/services/${editingService.id}` : "/api/admin/services";
       const method = isEdit ? "PATCH" : "POST";
-
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
@@ -273,7 +307,7 @@ export default function AdminDashboard({ locale }: { locale: Locale }) {
 
       if (res.ok) {
         closeServiceModal();
-        setToast(isEdit ? `✅ ${t(locale, "admin.serviceUpdated")}` : `✅ ${t(locale, "admin.serviceCreated")}`);
+        setToast(isEdit ? t(locale, "admin.serviceUpdated") : t(locale, "admin.serviceCreated"));
         setTimeout(() => setToast(""), 5000);
         refresh();
       } else {
@@ -305,81 +339,71 @@ export default function AdminDashboard({ locale }: { locale: Locale }) {
     });
   }, [services, categoryFilter, serviceSearch]);
 
-  const uniqueCategories = useMemo(() => {
-    const set = new Set<string>();
-    services.forEach((s) => set.add(s.category));
-    return Array.from(set);
-  }, [services]);
+  const uniqueCategories = useMemo(() => Array.from(new Set(services.map((s) => s.category))), [services]);
 
-  const newPrice = modalSlot ? Math.round((modalSlot.price * (1 - percent / 100)) * 100) / 100 : 0;
+  const newPrice = modalSlot ? Math.round(modalSlot.price * (1 - percent / 100) * 100) / 100 : 0;
   const risk = modalSlot ? modalSlot.price - newPrice : 0;
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-bold">👑 {t(locale, "admin.title")}</h1>
-          <p className="text-sm text-forest/60">Sofia Dubois · Rocky Mountain Serenity, Banff</p>
-        </div>
+    <div className="spa-stack">
+      <div className="spa-stack-xs">
+        <h1>{t(locale, "admin.title")}</h1>
+        <p className="t-small muted">Sofia Dubois · Rocky Mountain Serenity, Banff</p>
       </div>
 
-      {/* Widget cards (mobile-first dashboard) */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {/* Summary metrics */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "var(--s-3)" }}>
         <button
           type="button"
           onClick={() => setTab("promos")}
-          className={`rounded-2xl border p-3 text-center transition ${
-            tab === "promos" ? "border-ember bg-ember/5 ring-2 ring-ember/20" : "border-sand bg-white hover:border-pine/30"
-          }`}
+          className="spa-surface"
+          style={{ textAlign: "left", cursor: "pointer", borderColor: tab === "promos" ? "var(--action)" : "var(--line)" }}
         >
-          <div className="text-2xl font-bold text-ember">{hot.length}</div>
-          <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-forest/50">🔥 {t(locale, "admin.hotSlots")}</div>
+          <div className="t-stat spa-num">{hot.length}</div>
+          <div className="t-label muted" style={{ marginTop: "var(--s-2)" }}>
+            {stripEmoji(t(locale, "admin.hotSlots"))}
+          </div>
         </button>
+
         <button
           type="button"
           onClick={() => setTab("promos")}
-          className={`rounded-2xl border p-3 text-center transition ${
-            tab === "promos" ? "border-pine bg-pine/5 ring-2 ring-pine/20" : "border-sand bg-white hover:border-pine/30"
-          }`}
+          className="spa-surface"
+          style={{ textAlign: "left", cursor: "pointer" }}
         >
-          <div className="text-2xl font-bold text-pine">{stats?.active_promos.length ?? "…"}</div>
-          <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-forest/50">⚡ {t(locale, "admin.activePromos")}</div>
+          <div className="t-stat spa-num">{stats?.active_promos.length ?? "…"}</div>
+          <div className="t-label muted" style={{ marginTop: "var(--s-2)" }}>
+            {t(locale, "admin.activePromos")}
+          </div>
         </button>
+
         <button
           type="button"
           onClick={() => setTab("services")}
-          className={`rounded-2xl border p-3 text-center transition ${
-            tab === "services" ? "border-forest bg-forest/5 ring-2 ring-forest/20" : "border-sand bg-white hover:border-pine/30"
-          }`}
+          className="spa-surface"
+          style={{ textAlign: "left", cursor: "pointer", borderColor: tab === "services" ? "var(--action)" : "var(--line)" }}
         >
-          <div className="text-2xl font-bold text-forest">{services.length}</div>
-          <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-forest/50">💆 {t(locale, "admin.servicesCount")}</div>
+          <div className="t-stat spa-num">{services.length}</div>
+          <div className="t-label muted" style={{ marginTop: "var(--s-2)" }}>
+            {t(locale, "admin.servicesCount")}
+          </div>
         </button>
-        <div className="rounded-2xl border border-sand bg-white p-3 text-center">
-          <div className="text-2xl font-bold text-forest">{stats?.revenue_today_label ?? "…"}</div>
-          <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-forest/50">💰 {t(locale, "admin.revenueToday")}</div>
+
+        <div className="spa-surface">
+          <div className="t-stat spa-num">{stats?.revenue_today_label ?? "…"}</div>
+          <div className="t-label muted" style={{ marginTop: "var(--s-2)" }}>
+            {t(locale, "admin.revenueToday")}
+          </div>
         </div>
       </div>
 
-      {/* Tab Switcher */}
-      <div className="flex rounded-2xl border border-sand bg-sand/30 p-1">
-        <button
-          type="button"
-          onClick={() => setTab("promos")}
-          className={`flex-1 rounded-xl py-2.5 text-center text-xs font-bold transition cursor-pointer ${
-            tab === "promos" ? "bg-white text-forest shadow-sm" : "text-forest/60 hover:text-forest"
-          }`}
-        >
-          🔥 {t(locale, "admin.tabPromos")} ({hot.length})
+      {/* Section selector */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--s-2)", borderBottom: "1px solid var(--line)", paddingBottom: "var(--s-4)" }}>
+        <button type="button" onClick={() => setTab("promos")} className={`spa-chip ${tab === "promos" ? "spa-chip--active" : ""}`}>
+          {t(locale, "admin.tabPromos")} ({hot.length})
         </button>
-        <button
-          type="button"
-          onClick={() => setTab("services")}
-          className={`flex-1 rounded-xl py-2.5 text-center text-xs font-bold transition cursor-pointer ${
-            tab === "services" ? "bg-white text-forest shadow-sm" : "text-forest/60 hover:text-forest"
-          }`}
-        >
-          💆 {t(locale, "admin.tabServices")} ({services.length})
+        <button type="button" onClick={() => setTab("services")} className={`spa-chip ${tab === "services" ? "spa-chip--active" : ""}`}>
+          {t(locale, "admin.tabServices")} ({services.length})
         </button>
         <button
           type="button"
@@ -387,146 +411,145 @@ export default function AdminDashboard({ locale }: { locale: Locale }) {
             setPreselectedScheduleServiceId("");
             setTab("schedule");
           }}
-          className={`flex-1 rounded-xl py-2.5 text-center text-xs font-bold transition cursor-pointer ${
-            tab === "schedule" ? "bg-white text-forest shadow-sm" : "text-forest/60 hover:text-forest"
-          }`}
+          className={`spa-chip ${tab === "schedule" ? "spa-chip--active" : ""}`}
         >
-          🕒 {t(locale, "admin.tabSchedule")}
+          {t(locale, "admin.tabSchedule")}
         </button>
-        <button
-          type="button"
-          onClick={() => setTab("settings")}
-          className={`flex-1 rounded-xl py-2.5 text-center text-xs font-bold transition cursor-pointer ${
-            tab === "settings" ? "bg-white text-forest shadow-sm" : "text-forest/60 hover:text-forest"
-          }`}
-        >
-          ⚙️ {t(locale, "admin.tabSettings")}
+        <button type="button" onClick={() => setTab("settings")} className={`spa-chip ${tab === "settings" ? "spa-chip--active" : ""}`}>
+          {t(locale, "admin.tabSettings")}
         </button>
       </div>
 
       {/* TAB 1: PROMOS & HOT SLOTS */}
       {tab === "promos" && (
-        <div className="space-y-4">
-          {/* Hot slots */}
-          <section>
-            <h2 className="text-sm font-bold uppercase tracking-wide text-forest">{t(locale, "admin.hotSlots")}</h2>
-            <p className="mb-2 text-xs text-forest/60">{t(locale, "admin.hotSlotsSub")} {t(locale, "admin.last7")}.</p>
+        <div className="spa-stack">
+          <div className="spa-stack-sm">
+            <div>
+              <h2 style={{ fontSize: "var(--t-h3)" }}>{stripEmoji(t(locale, "admin.hotSlots"))}</h2>
+              <p className="t-small muted">
+                {t(locale, "admin.hotSlotsSub")} ({t(locale, "admin.last7")})
+              </p>
+            </div>
 
             {loading ? (
-              <div className="flex h-32 items-center justify-center text-forest/50"><span className="animate-spin text-2xl">⏳</span></div>
+              <div className="spa-box muted" style={{ paddingBlock: "40px", textAlign: "center" }}>
+                {t(locale, "common.loading")}
+              </div>
             ) : hot.length === 0 ? (
-              <div className="rounded-2xl border border-sand bg-white px-4 py-8 text-center text-sm text-forest/60">{t(locale, "admin.noHot")}</div>
+              <div className="spa-box muted" style={{ paddingBlock: "40px", textAlign: "center" }}>
+                {stripEmoji(t(locale, "admin.noHot"))}
+              </div>
             ) : (
-              <div className="space-y-2">
+              <div className="spa-stack-xs">
                 {hot.map((s) => (
-                  <div key={s.id} className="flex items-center gap-3 rounded-2xl border-l-4 border-[#FF4444] bg-white p-3">
-                    <span className="text-2xl">{s.therapist.avatarEmoji}</span>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-sm font-bold text-forest">
+                  <div
+                    key={s.id}
+                    className="spa-box"
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "var(--s-4)",
+                      flexWrap: "wrap",
+                      borderLeft: "3px solid #9e2a2b",
+                    }}
+                  >
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div className="spa-num" style={{ fontWeight: 500 }}>
                         {WEEKDAYS_EN[s.weekday]} {s.dayLabel.slice(5)} · {s.startLabel}
                       </div>
-                      <div className="truncate text-xs text-forest/60">
-                        {s.service.icon} {s.service.name} · {s.therapist.name}
+                      <div className="t-small muted">
+                        {s.service.name} · {s.therapist.name}
                       </div>
-                      <div className="mt-0.5 flex items-center gap-2">
-                        <span className="text-xs font-semibold text-[#FF4444]">{t(locale, "admin.fillRate")}: {Math.round(s.fillRate * 100)}%</span>
-                        {s.isFlashSale && s.originalPrice && (
-                          <span className="text-xs text-ember">🔥 {cad(s.originalPrice)} → {cad(s.price)}</span>
-                        )}
+                      <div className="t-label" style={{ marginTop: "4px", color: "#9e2a2b" }}>
+                        {t(locale, "admin.fillRate")}: {Math.round(s.fillRate * 100)}%
+                        {s.isFlashSale && s.originalPrice ? ` · ${cad(s.originalPrice)} → ${cad(s.price)}` : ""}
                       </div>
                     </div>
                     <button
-                      onClick={() => { setModalSlot(s); setPercent(20); setHours(2); }}
-                      className="h-11 shrink-0 rounded-full bg-ember px-4 text-xs font-bold text-white transition hover:opacity-90"
+                      type="button"
+                      onClick={() => {
+                        setModalSlot(s);
+                        setPercent(20);
+                        setHours(2);
+                      }}
+                      className="spa-btn spa-btn--sm"
                     >
-                      🔥 {t(locale, "admin.flash")}
+                      {stripEmoji(t(locale, "admin.flash"))}
                     </button>
                   </div>
                 ))}
               </div>
             )}
-          </section>
+          </div>
 
-          {/* Active promos with countdown */}
           {stats && stats.active_promos.length > 0 && (
-            <section>
-              <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-forest">⚡ {t(locale, "admin.activePromos")}</h2>
-              <div className="space-y-2">
-                {stats.active_promos.map((p) => {
-                  const leftMs = new Date(p.endTime).getTime() - now;
-                  const left = leftMs > 0 ? `${Math.floor(leftMs / 60000)}m` : t(locale, "admin.deactivated");
-                  return (
-                    <div key={p.id} className="flex items-center justify-between rounded-2xl border border-gold bg-gold/10 px-4 py-3 text-sm">
-                      <span className="font-semibold text-forest">{p.service} · −{p.discountPercent}%</span>
-                      <span className="text-xs font-bold text-ember">{cad(p.originalPrice)} → {cad(p.discountedPrice)}</span>
-                      <span className="text-xs text-forest/60">⏱ {left}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
+            <div className="spa-stack-xs">
+              <h2 style={{ fontSize: "var(--t-h3)" }}>{t(locale, "admin.activePromos")}</h2>
+              {stats.active_promos.map((p) => {
+                const leftMs = new Date(p.endTime).getTime() - now;
+                const left = leftMs > 0 ? `${Math.floor(leftMs / 60000)}m` : t(locale, "admin.deactivated");
+                return (
+                  <div
+                    key={p.id}
+                    className="spa-surface"
+                    style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--s-4)", flexWrap: "wrap" }}
+                  >
+                    <span style={{ fontWeight: 500 }}>
+                      {p.service} · −{p.discountPercent}%
+                    </span>
+                    <span className="spa-num">
+                      {cad(p.originalPrice)} → <strong>{cad(p.discountedPrice)}</strong>
+                    </span>
+                    <span className="t-small muted spa-num">{left}</span>
+                  </div>
+                );
+              })}
+            </div>
           )}
 
-          {/* Delivery stats */}
           {stats && (
-            <section className="rounded-2xl border border-sand bg-white p-4">
-              <h2 className="text-sm font-bold uppercase tracking-wide text-forest">📣 {t(locale, "admin.delivery")}</h2>
-              <p className="mt-1 text-sm text-forest/75">
-                🔔 Push: <b>{stats.delivery.push_delivered}</b> · 💬 SMS: <b>{stats.delivery.sms_delivered}</b> · 🧾 {t(locale, "admin.delivered")}: <b>{stats.delivery.total}</b>
+            <div className="spa-box spa-stack-xs">
+              <h2 style={{ fontSize: "var(--t-card)", fontWeight: 500 }}>{t(locale, "admin.delivery")}</h2>
+              <p className="t-small">
+                Push: <strong>{stats.delivery.push_delivered}</strong> · SMS: <strong>{stats.delivery.sms_delivered}</strong> ·{" "}
+                {t(locale, "admin.delivered")}: <strong>{stats.delivery.total}</strong>
               </p>
-              <p className="mt-1 text-[11px] text-forest/50">
-                Demo: Firebase push simulated, Twilio SMS fallback for offline tokens (plan fallback), in-app banners duplicated.
+              <p className="t-label muted">
+                Simulated push delivery with SMS fallback for offline tokens and in-app notification logs.
               </p>
-            </section>
+            </div>
           )}
         </div>
       )}
 
-      {/* TAB 2: AVAILABLE SERVICES MANAGEMENT */}
+      {/* TAB 2: SERVICES */}
       {tab === "services" && (
-        <div className="space-y-4">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="spa-stack-sm">
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--s-4)", flexWrap: "wrap" }}>
             <div>
-              <h2 className="text-sm font-bold uppercase tracking-wide text-forest">{t(locale, "admin.tabServices")}</h2>
-              <p className="text-xs text-forest/60">{t(locale, "admin.servicesSub")}</p>
+              <h2 style={{ fontSize: "var(--t-h3)" }}>{t(locale, "admin.tabServices")}</h2>
+              <p className="t-small muted">{t(locale, "admin.servicesSub")}</p>
             </div>
-            <button
-              type="button"
-              onClick={openCreateModal}
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-pine px-4 text-xs font-bold text-white shadow-sm transition hover:bg-forest"
-            >
-              <span>＋</span> {t(locale, "admin.addService")}
+            <button type="button" onClick={openCreateModal} className="spa-btn spa-btn--sm">
+              + {t(locale, "admin.addService")}
             </button>
           </div>
 
-          {/* Search & Category Filter */}
-          <div className="flex flex-col gap-2 rounded-2xl border border-sand bg-white p-3 sm:flex-row sm:items-center">
-            <div className="relative flex-1">
-              <input
-                type="text"
-                placeholder={t(locale, "admin.searchServices")}
-                value={serviceSearch}
-                onChange={(e) => setServiceSearch(e.target.value)}
-                className="h-10 w-full rounded-xl border border-sand/70 bg-cream/30 px-3 pr-8 text-xs text-forest placeholder:text-forest/40 focus:border-pine focus:outline-none"
-              />
-              {serviceSearch && (
-                <button
-                  type="button"
-                  onClick={() => setServiceSearch("")}
-                  className="absolute right-2 top-2.5 text-xs text-forest/40 hover:text-forest"
-                >
-                  ✕
-                </button>
-              )}
-            </div>
-
-            <div className="flex flex-wrap gap-1.5">
+          <div className="spa-surface spa-stack-sm">
+            <input
+              type="text"
+              placeholder={t(locale, "admin.searchServices")}
+              value={serviceSearch}
+              onChange={(e) => setServiceSearch(e.target.value)}
+              className="spa-input"
+            />
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--s-2)" }}>
               <button
                 type="button"
                 onClick={() => setCategoryFilter("all")}
-                className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
-                  categoryFilter === "all" ? "bg-forest text-cream" : "bg-sand/40 text-forest/70 hover:bg-sand"
-                }`}
+                className={`spa-chip ${categoryFilter === "all" ? "spa-chip--active" : ""}`}
+                style={{ minHeight: "38px" }}
               >
                 {t(locale, "admin.allCategories")}
               </button>
@@ -535,9 +558,8 @@ export default function AdminDashboard({ locale }: { locale: Locale }) {
                   key={cat}
                   type="button"
                   onClick={() => setCategoryFilter(cat)}
-                  className={`rounded-full px-3 py-1.5 text-[11px] font-semibold capitalize transition ${
-                    categoryFilter === cat ? "bg-forest text-cream" : "bg-sand/40 text-forest/70 hover:bg-sand"
-                  }`}
+                  className={`spa-chip ${categoryFilter === cat ? "spa-chip--active" : ""}`}
+                  style={{ minHeight: "38px", textTransform: "capitalize" }}
                 >
                   {cat}
                 </button>
@@ -545,104 +567,69 @@ export default function AdminDashboard({ locale }: { locale: Locale }) {
             </div>
           </div>
 
-          {/* Services List */}
           {loading ? (
-            <div className="flex h-32 items-center justify-center text-forest/50"><span className="animate-spin text-2xl">⏳</span></div>
+            <div className="spa-box muted" style={{ paddingBlock: "40px", textAlign: "center" }}>
+              {t(locale, "common.loading")}
+            </div>
           ) : filteredServices.length === 0 ? (
-            <div className="rounded-2xl border border-sand bg-white px-4 py-8 text-center text-sm text-forest/60">
-              {serviceSearch || categoryFilter !== "all" ? "No services match your search filter." : "No services found."}
+            <div className="spa-box muted" style={{ paddingBlock: "40px", textAlign: "center" }}>
+              No services match your search filter.
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: "var(--s-4)" }}>
               {filteredServices.map((s) => {
                 const isExpanded = !!expandedLangs[s.id];
                 const localizedName = tri(s.nameEn, s.nameFr, s.nameUk, locale);
                 const localizedDesc = tri(s.descriptionEn, s.descriptionFr, s.descriptionUk, locale);
 
                 return (
-                  <div
-                    key={s.id}
-                    className="flex flex-col justify-between rounded-2xl border border-sand bg-white p-4 shadow-xs transition hover:border-pine/40"
-                  >
-                    <div>
-                      {/* Top bar with icon, title, category & open slots badge */}
-                      <div className="flex items-start gap-3">
-                        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sand/40 text-2xl">
-                          {s.icon}
+                  <div key={s.id} className="spa-box spa-stack-sm" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+                    <div className="spa-stack-xs">
+                      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: "var(--s-2)" }}>
+                        <h3 style={{ fontSize: "var(--t-card)", fontWeight: 500 }}>{localizedName}</h3>
+                        <span className="spa-tag" style={{ textTransform: "capitalize" }}>
+                          {s.category}
                         </span>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <h3 className="text-sm font-bold text-forest">{localizedName}</h3>
-                            <span className="rounded-md bg-sand/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-forest/70">
-                              {s.category}
-                            </span>
-                          </div>
-                          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
-                            <span className="font-bold text-pine">{cad(s.basePrice)}</span>
-                            <span className="text-forest/40">·</span>
-                            <span className="text-forest/70">{s.durationMin} {t(locale, "common.min")}</span>
-                            <span className="text-forest/40">·</span>
-                            {s.openSlotsCount > 0 ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
-                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                {s.openSlotsCount} {t(locale, "admin.openSlots")}
-                              </span>
-                            ) : (
-                              <span className="rounded-full bg-sand/50 px-2 py-0.5 text-[11px] text-forest/50">
-                                {t(locale, "admin.noOpenSlots")}
-                              </span>
-                            )}
-                          </div>
-                        </div>
                       </div>
+                      <div className="t-small spa-num">
+                        <strong>{cad(s.basePrice)}</strong> · {s.durationMin} {t(locale, "common.min")} ·{" "}
+                        <span className="muted">
+                          {s.openSlotsCount > 0 ? `${s.openSlotsCount} ${t(locale, "admin.openSlots")}` : t(locale, "admin.noOpenSlots")}
+                        </span>
+                      </div>
+                      <p className="t-small muted">{localizedDesc || "No description provided"}</p>
 
-                      {/* Description */}
-                      <p className="mt-3 text-xs leading-relaxed text-forest/75 line-clamp-2">
-                        {localizedDesc || <span className="italic text-forest/40">No description provided</span>}
-                      </p>
-
-                      {/* Trilingual Preview Drawer */}
                       {isExpanded && (
-                        <div className="mt-3 space-y-1.5 rounded-xl border border-sand/60 bg-cream/40 p-2.5 text-[11px]">
+                        <div className="spa-surface spa-stack-xs" style={{ padding: "var(--s-3)", fontSize: "var(--t-label)" }}>
                           <div>
-                            <span className="font-semibold text-forest/60">🇬🇧 EN: </span>
-                            <span className="font-medium text-forest">{s.nameEn}</span>
-                            <span className="block text-forest/70">{s.descriptionEn}</span>
+                            <strong>EN:</strong> {s.nameEn} — {s.descriptionEn}
                           </div>
                           <div>
-                            <span className="font-semibold text-forest/60">🇫🇷 FR: </span>
-                            <span className="font-medium text-forest">{s.nameFr}</span>
-                            <span className="block text-forest/70">{s.descriptionFr}</span>
+                            <strong>FR:</strong> {s.nameFr} — {s.descriptionFr}
                           </div>
                           <div>
-                            <span className="font-semibold text-forest/60">🇺🇦 UK: </span>
-                            <span className="font-medium text-forest">{s.nameUk}</span>
-                            <span className="block text-forest/70">{s.descriptionUk}</span>
+                            <strong>UK:</strong> {s.nameUk} — {s.descriptionUk}
                           </div>
                         </div>
                       )}
 
-                      {/* Stats pill */}
-                      <div className="mt-3 flex items-center justify-between text-[11px] text-forest/60">
-                        <span>🧾 {s.bookingsCount} {t(locale, "admin.totalBookings")} · ❓ {s.faqsCount} FAQs</span>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "var(--t-label)" }}>
+                        <span className="muted">
+                          {s.bookingsCount} {t(locale, "admin.totalBookings")} · {s.faqsCount} FAQs
+                        </span>
                         <button
                           type="button"
                           onClick={() => toggleLangExpand(s.id)}
-                          className="font-medium text-pine hover:underline"
+                          style={{ background: "none", border: 0, padding: 0, textDecoration: "underline", cursor: "pointer" }}
                         >
-                          {isExpanded ? `▲ ${t(locale, "admin.hideTranslations")}` : `🌐 ${t(locale, "admin.showTranslations")}`}
+                          {isExpanded ? t(locale, "admin.hideTranslations") : t(locale, "admin.showTranslations")}
                         </button>
                       </div>
                     </div>
 
-                    {/* Bottom Actions */}
-                    <div className="mt-4 flex items-center gap-2 border-t border-sand/50 pt-3">
-                      <button
-                        type="button"
-                        onClick={() => openEditModal(s)}
-                        className="flex h-9 flex-1 items-center justify-center gap-1 rounded-xl bg-forest px-3 text-xs font-bold text-cream transition hover:bg-pine cursor-pointer"
-                      >
-                        ✏️ {t(locale, "admin.edit")}
+                    <div style={{ display: "flex", gap: "var(--s-2)", borderTop: "1px solid var(--line)", paddingTop: "var(--s-3)" }}>
+                      <button type="button" onClick={() => openEditModal(s)} className="spa-btn spa-btn--sm" style={{ flex: 1 }}>
+                        {t(locale, "admin.edit")}
                       </button>
                       <button
                         type="button"
@@ -650,16 +637,13 @@ export default function AdminDashboard({ locale }: { locale: Locale }) {
                           setPreselectedScheduleServiceId(s.id);
                           setTab("schedule");
                         }}
-                        className="flex h-9 flex-1 items-center justify-center gap-1 rounded-xl border border-pine/30 bg-pine/10 px-3 text-xs font-bold text-pine transition hover:bg-pine hover:text-white cursor-pointer"
+                        className="spa-btn spa-btn--outline spa-btn--sm"
+                        style={{ flex: 1 }}
                       >
-                        🕒 {t(locale, "admin.manageTimes")}
+                        {t(locale, "admin.manageTimes")}
                       </button>
-                      <Link
-                        href={`/${locale}/services/${s.slug}`}
-                        target="_blank"
-                        className="flex h-9 items-center justify-center rounded-xl border border-sand bg-cream/40 px-3 text-xs font-semibold text-forest transition hover:bg-sand/40"
-                      >
-                        👁️ {t(locale, "admin.viewOnSite")}
+                      <Link href={`/${locale}/services/${s.slug}`} target="_blank" className="spa-btn spa-btn--outline spa-btn--sm">
+                        {t(locale, "admin.viewOnSite")}
                       </Link>
                     </div>
                   </div>
@@ -670,100 +654,64 @@ export default function AdminDashboard({ locale }: { locale: Locale }) {
         </div>
       )}
 
-      {/* TAB 3: SERVICE TIMES & SCHEDULE */}
+      {/* TAB 3: SCHEDULE */}
       {tab === "schedule" && (
-        <AdminScheduleManager
-          locale={locale}
-          preselectedServiceId={preselectedScheduleServiceId}
-        />
+        <AdminScheduleManager locale={locale} preselectedServiceId={preselectedScheduleServiceId} />
       )}
 
       {/* TAB 4: SETTINGS & PASSWORDS */}
       {tab === "settings" && (
-        <div className="space-y-6">
-          {/* Admin's Own Password */}
-          <div>
-            <h2 className="text-sm font-bold uppercase tracking-wide text-forest mb-2">
-              👑 {t(locale, "admin.settingsTitle")}
-            </h2>
-            <div className="max-w-md">
-              <ChangePasswordCard locale={locale} title={t(locale, "admin.changeOwnPassword")} />
-            </div>
+        <div className="spa-stack">
+          <div style={{ maxWidth: "480px" }} className="spa-stack-xs">
+            <h2 style={{ fontSize: "var(--t-h3)" }}>{t(locale, "admin.settingsTitle")}</h2>
+            <ChangePasswordCard locale={locale} title={t(locale, "admin.changeOwnPassword")} />
           </div>
 
-          {/* Client Accounts & Passwords Management */}
-          <div>
-            <div className="flex items-center justify-between mb-2">
+          <div className="spa-stack-sm">
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--s-4)" }}>
               <div>
-                <h2 className="text-sm font-bold uppercase tracking-wide text-forest">
-                  👥 {t(locale, "admin.clientPasswords")}
-                </h2>
-                <p className="text-xs text-forest/60">
-                  Manage client accounts and reset customer passwords directly from the admin panel.
-                </p>
+                <h2 style={{ fontSize: "var(--t-h3)" }}>{t(locale, "admin.clientPasswords")}</h2>
+                <p className="t-small muted">Manage client accounts and reset customer passwords.</p>
               </div>
-              <button
-                type="button"
-                onClick={loadUsers}
-                disabled={loadingUsers}
-                className="text-xs font-semibold text-pine hover:underline cursor-pointer"
-              >
-                {loadingUsers ? "Refreshing…" : "↻ Refresh"}
+              <button type="button" onClick={loadUsers} disabled={loadingUsers} className="spa-btn spa-btn--outline spa-btn--sm">
+                {loadingUsers ? "Refreshing…" : "Refresh"}
               </button>
             </div>
 
             {loadingUsers ? (
-              <div className="flex h-32 items-center justify-center text-forest/50">
-                <span className="animate-spin text-2xl">⏳</span>
-              </div>
-            ) : users.length === 0 ? (
-              <div className="rounded-2xl border border-sand bg-white p-6 text-center text-xs text-forest/50">
-                No users found.
+              <div className="spa-box muted" style={{ paddingBlock: "32px", textAlign: "center" }}>
+                {t(locale, "common.loading")}
               </div>
             ) : (
-              <div className="space-y-2">
+              <div className="spa-stack-xs">
                 {users.map((u) => (
                   <div
                     key={u.id}
-                    className="flex flex-col gap-2 rounded-2xl border border-sand bg-white p-4 sm:flex-row sm:items-center sm:justify-between"
+                    className="spa-box"
+                    style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--s-4)", flexWrap: "wrap" }}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sand text-lg">
-                        {u.isAdmin ? "👑" : "👤"}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="truncate text-sm font-bold text-forest">{u.name}</span>
-                          {u.isAdmin && (
-                            <span className="rounded-full bg-forest px-2 py-0.5 text-[10px] font-bold text-cream">
-                              OWNER/ADMIN
-                            </span>
-                          )}
-                          {!u.isAdmin && (
-                            <span className="rounded-full bg-sand/60 px-2 py-0.5 text-[10px] font-semibold text-forest/70">
-                              CLIENT
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-xs text-forest/50 truncate">
-                          {u.email} · {u.totalBookingsCount} bookings · {u.province}
-                        </div>
+                    <div>
+                      <div style={{ display: "flex", alignItems: "center", gap: "var(--s-2)" }}>
+                        <span style={{ fontWeight: 500 }}>{u.name}</span>
+                        <span className={`spa-tag ${u.isAdmin ? "spa-tag--inv" : ""}`}>
+                          {u.isAdmin ? "Owner" : "Client"}
+                        </span>
                       </div>
+                      <p className="t-label muted">
+                        {u.email} · {u.totalBookingsCount} bookings · {u.province}
+                      </p>
                     </div>
-
-                    <div className="flex items-center gap-2 self-end sm:self-auto">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setResettingUser(u);
-                          setNewClientPassword("");
-                          setResetError(null);
-                        }}
-                        className="flex h-9 items-center rounded-xl bg-forest px-3 text-xs font-bold text-cream transition hover:bg-pine cursor-pointer"
-                      >
-                        🔑 {t(locale, "admin.resetClientPassword")}
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setResettingUser(u);
+                        setNewClientPassword("");
+                        setResetError(null);
+                      }}
+                      className="spa-btn spa-btn--outline spa-btn--sm"
+                    >
+                      {t(locale, "admin.resetClientPassword")}
+                    </button>
                   </div>
                 ))}
               </div>
@@ -772,70 +720,40 @@ export default function AdminDashboard({ locale }: { locale: Locale }) {
         </div>
       )}
 
-      {/* Admin Reset Client Password Modal */}
+      {/* Reset Client Password Modal */}
       {resettingUser && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          onClick={() => setResettingUser(null)}
-        >
-          <div className="absolute inset-0 bg-forest/40 backdrop-blur-sm" />
-          <div
-            className="relative w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-sand/60 pb-3">
-              <div>
-                <h3 className="text-base font-bold text-forest">
-                  🔑 Reset Password
-                </h3>
-                <p className="text-xs text-forest/60">
-                  {resettingUser.name} ({resettingUser.email})
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setResettingUser(null)}
-                className="text-forest/40 hover:text-forest text-sm font-bold cursor-pointer"
-              >
-                ✕
+        <div className="spa-modal-backdrop" onClick={() => setResettingUser(null)}>
+          <div className="spa-modal spa-stack-sm" onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <h3 style={{ fontSize: "var(--t-h3)" }}>Reset password</h3>
+              <button type="button" onClick={() => setResettingUser(null)} className="spa-btn spa-btn--outline spa-btn--sm">
+                {t(locale, "common.close")}
               </button>
             </div>
-
-            <form onSubmit={handleResetClientPassword} className="mt-4 space-y-3">
+            <p className="t-small muted">
+              {resettingUser.name} ({resettingUser.email})
+            </p>
+            <form onSubmit={handleResetClientPassword} className="spa-stack-sm">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-forest/70">
-                  New Password
+                <label htmlFor="reset-pw-input" className="spa-label">
+                  New password
                 </label>
                 <input
+                  id="reset-pw-input"
                   type="text"
                   required
                   value={newClientPassword}
                   onChange={(e) => setNewClientPassword(e.target.value)}
-                  placeholder="Enter new password"
-                  className="mt-1 h-10 w-full rounded-xl border border-sand bg-cream/40 px-3 text-sm text-forest outline-none transition focus:border-pine focus:bg-white"
+                  className="spa-input"
                 />
               </div>
-
-              {resetError && (
-                <div className="rounded-xl bg-red-50 p-2.5 text-xs font-medium text-red-700">
-                  ⚠️ {resetError}
-                </div>
-              )}
-
-              <div className="mt-4 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setResettingUser(null)}
-                  className="h-11 flex-1 rounded-xl border border-sand bg-cream text-sm font-semibold text-forest transition hover:bg-sand/40 cursor-pointer"
-                >
-                  Cancel
+              {resetError && <div className="spa-alert spa-alert--error">{resetError}</div>}
+              <div style={{ display: "flex", gap: "var(--s-2)" }}>
+                <button type="button" onClick={() => setResettingUser(null)} className="spa-btn spa-btn--outline" style={{ flex: 1 }}>
+                  {t(locale, "common.cancel")}
                 </button>
-                <button
-                  type="submit"
-                  disabled={resetBusy}
-                  className="h-11 flex-1 rounded-xl bg-forest text-sm font-bold text-cream transition hover:bg-pine disabled:opacity-50 cursor-pointer"
-                >
-                  {resetBusy ? "Saving…" : "Save Password"}
+                <button type="submit" disabled={resetBusy} className="spa-btn" style={{ flex: 1 }}>
+                  {resetBusy ? "Saving…" : "Save password"}
                 </button>
               </div>
             </form>
@@ -843,37 +761,45 @@ export default function AdminDashboard({ locale }: { locale: Locale }) {
         </div>
       )}
 
-      {/* Flash-sale modal (existing feature) */}
+      {/* Flash Sale Modal */}
       {modalSlot && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" onClick={() => setModalSlot(null)}>
-          <div className="absolute inset-0 bg-forest/40 backdrop-blur-sm" />
-          <div className="relative w-full max-w-md rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-lg font-bold text-forest">🔥 {t(locale, "admin.flashModal")}</h2>
-            <p className="mt-1 text-sm text-forest/60">
-              {WEEKDAYS_EN[modalSlot.weekday]} {modalSlot.dayLabel.slice(5)} · {modalSlot.startLabel} — {modalSlot.service.name} ({cad(modalSlot.price)})
+        <div className="spa-modal-backdrop" onClick={() => setModalSlot(null)}>
+          <div className="spa-modal spa-stack-sm" onClick={(e) => e.stopPropagation()}>
+            <h2 style={{ fontSize: "var(--t-h3)" }}>{t(locale, "admin.flashModal")}</h2>
+            <p className="t-small muted">
+              {WEEKDAYS_EN[modalSlot.weekday]} {modalSlot.dayLabel.slice(5)} · {modalSlot.startLabel} — {modalSlot.service.name} (
+              {cad(modalSlot.price)})
             </p>
 
-            <div className="mt-4">
-              <div className="flex justify-between text-sm font-semibold">
-                <span>{t(locale, "admin.discount")}: {percent}%</span>
-                <span className="text-ember">{t(locale, "admin.newPrice")}: {cad(newPrice)}</span>
+            <div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "var(--t-small)", fontWeight: 500 }}>
+                <span>
+                  {t(locale, "admin.discount")}: {percent}%
+                </span>
+                <span className="spa-num">
+                  {t(locale, "admin.newPrice")}: {cad(newPrice)}
+                </span>
               </div>
               <input
-                type="range" min={5} max={50} step={5} value={percent}
+                type="range"
+                min={5}
+                max={50}
+                step={5}
+                value={percent}
                 onChange={(e) => setPercent(Number(e.target.value))}
-                className="mt-2 h-2 w-full cursor-pointer appearance-none rounded-full bg-sand accent-ember"
+                style={{ width: "100%", marginTop: "var(--s-2)", accentColor: "var(--action)" }}
               />
-              <div className="mt-1 flex justify-between text-[10px] text-forest/50"><span>5%</span><span>50%</span></div>
             </div>
 
-            <div className="mt-4">
-              <div className="text-sm font-semibold">{t(locale, "admin.duration")}</div>
-              <div className="mt-2 flex gap-2">
+            <div>
+              <p className="spa-label">{t(locale, "admin.duration")}</p>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "var(--s-2)" }}>
                 {DURATIONS.map((h) => (
                   <button
                     key={h}
+                    type="button"
                     onClick={() => setHours(h)}
-                    className={`h-10 flex-1 rounded-full text-sm font-semibold ${hours === h ? "bg-pine text-white" : "bg-sand text-forest"}`}
+                    className={`spa-chip ${hours === h ? "spa-chip--active" : ""}`}
                   >
                     {h} {t(locale, "admin.hours")}
                   </button>
@@ -881,88 +807,49 @@ export default function AdminDashboard({ locale }: { locale: Locale }) {
               </div>
             </div>
 
-            <div className="mt-4 rounded-xl bg-cream px-3 py-2 text-xs text-forest/70">
-              ⚠️ {t(locale, "admin.risk")}: <b className="text-ember">{cad(risk)}</b> · {t(locale, "admin.perSlot")} — high probability of filling
+            <div className="spa-alert">
+              {t(locale, "admin.risk")}: <strong className="spa-num">{cad(risk)}</strong> ({t(locale, "admin.perSlot")})
             </div>
 
-            <button
-              onClick={ignite}
-              disabled={busy}
-              className="mt-4 flex h-13 min-h-12 w-full items-center justify-center rounded-full bg-ember text-base font-bold text-white disabled:opacity-60"
-            >
-              {busy ? "⏳ Sending…" : `🔥 ${t(locale, "admin.activate")} −${percent}%`}
-            </button>
+            <div style={{ display: "flex", gap: "var(--s-2)" }}>
+              <button type="button" onClick={() => setModalSlot(null)} className="spa-btn spa-btn--outline" style={{ flex: 1 }}>
+                {t(locale, "common.cancel")}
+              </button>
+              <button type="button" onClick={ignite} disabled={busy} className="spa-btn" style={{ flex: 1 }}>
+                {busy ? "Sending…" : `${t(locale, "admin.activate")} −${percent}%`}
+              </button>
+            </div>
           </div>
         </div>
       )}
 
       {/* Edit / Create Service Modal */}
       {(editingService || isNewService) && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" onClick={closeServiceModal}>
-          <div className="absolute inset-0 bg-forest/50 backdrop-blur-sm" />
-          <div
-            className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-sand pb-3">
-              <div>
-                <h2 className="text-lg font-bold text-forest">
-                  {isNewService ? `✨ ${t(locale, "admin.addService")}` : `✏️ ${t(locale, "admin.editService")}`}
-                </h2>
-                {!isNewService && editingService && (
-                  <p className="text-xs text-forest/60">ID: {editingService.id} · slug: {editingService.slug}</p>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={closeServiceModal}
-                className="grid h-8 w-8 place-items-center rounded-full bg-sand/50 text-forest transition hover:bg-sand"
-              >
-                ✕
+        <div className="spa-modal-backdrop" onClick={closeServiceModal}>
+          <div className="spa-modal spa-stack-sm" onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--line)", paddingBottom: "var(--s-3)" }}>
+              <h2 style={{ fontSize: "var(--t-h3)" }}>
+                {isNewService ? t(locale, "admin.addService") : t(locale, "admin.editService")}
+              </h2>
+              <button type="button" onClick={closeServiceModal} className="spa-btn spa-btn--outline spa-btn--sm">
+                {t(locale, "common.close")}
               </button>
             </div>
 
-            <form onSubmit={handleSaveService} className="mt-4 space-y-4">
-              {serviceError && (
-                <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">
-                  ⚠️ {serviceError}
-                </div>
-              )}
+            <form onSubmit={handleSaveService} className="spa-stack-sm">
+              {serviceError && <div className="spa-alert spa-alert--error">{serviceError}</div>}
 
-              {/* Icon & Category */}
-              <div className="grid grid-cols-2 gap-3">
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--s-3)" }}>
                 <div>
-                  <label className="text-xs font-bold text-forest">{t(locale, "admin.icon")}</label>
-                  <div className="mt-1 flex items-center gap-2">
-                    <input
-                      type="text"
-                      maxLength={4}
-                      value={serviceForm.icon}
-                      onChange={(e) => setServiceForm({ ...serviceForm, icon: e.target.value })}
-                      className="h-10 w-16 rounded-xl border border-sand bg-cream/20 text-center text-xl focus:border-pine focus:outline-none"
-                    />
-                    <div className="flex flex-wrap gap-1">
-                      {COMMON_ICONS.slice(0, 5).map((ic) => (
-                        <button
-                          key={ic}
-                          type="button"
-                          onClick={() => setServiceForm({ ...serviceForm, icon: ic })}
-                          className="h-7 w-7 rounded-md bg-sand/30 text-sm hover:bg-sand"
-                        >
-                          {ic}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-xs font-bold text-forest">{t(locale, "admin.category")}</label>
+                  <label htmlFor="srv-cat" className="spa-label">
+                    {t(locale, "admin.category")}
+                  </label>
                   <input
+                    id="srv-cat"
                     type="text"
                     value={serviceForm.category}
                     onChange={(e) => setServiceForm({ ...serviceForm, category: e.target.value })}
-                    className="mt-1 h-10 w-full rounded-xl border border-sand bg-cream/20 px-3 text-xs focus:border-pine focus:outline-none"
+                    className="spa-input"
                     list="category-suggestions"
                   />
                   <datalist id="category-suggestions">
@@ -971,131 +858,112 @@ export default function AdminDashboard({ locale }: { locale: Locale }) {
                     ))}
                   </datalist>
                 </div>
-              </div>
 
-              {/* Price & Duration */}
-              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-forest">{t(locale, "admin.basePrice")}</label>
+                  <label htmlFor="srv-price" className="spa-label">
+                    {t(locale, "admin.basePrice")}
+                  </label>
                   <input
+                    id="srv-price"
                     type="number"
                     step="0.01"
                     min="1"
                     required
                     value={serviceForm.basePrice}
                     onChange={(e) => setServiceForm({ ...serviceForm, basePrice: parseFloat(e.target.value) || 0 })}
-                    className="mt-1 h-10 w-full rounded-xl border border-sand bg-cream/20 px-3 text-xs font-bold text-pine focus:border-pine focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-bold text-forest">{t(locale, "admin.durationMin")}</label>
-                  <input
-                    type="number"
-                    step="5"
-                    min="5"
-                    required
-                    value={serviceForm.durationMin}
-                    onChange={(e) => setServiceForm({ ...serviceForm, durationMin: parseInt(e.target.value) || 0 })}
-                    className="mt-1 h-10 w-full rounded-xl border border-sand bg-cream/20 px-3 text-xs font-bold text-forest focus:border-pine focus:outline-none"
+                    className="spa-input"
                   />
                 </div>
               </div>
 
-              {/* Trilingual Names */}
-              <div className="space-y-2 rounded-2xl border border-sand/70 bg-cream/20 p-3">
-                <div className="text-xs font-bold text-forest">🌐 Titles / Titles multilingues</div>
-                <div>
-                  <label className="text-[11px] font-semibold text-forest/70">🇬🇧 {t(locale, "admin.nameEn")} *</label>
-                  <input
-                    type="text"
-                    required
-                    value={serviceForm.nameEn}
-                    onChange={(e) => setServiceForm({ ...serviceForm, nameEn: e.target.value })}
-                    className="mt-0.5 h-9 w-full rounded-lg border border-sand bg-white px-3 text-xs focus:border-pine focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="text-[11px] font-semibold text-forest/70">🇫🇷 {t(locale, "admin.nameFr")}</label>
-                  <input
-                    type="text"
-                    value={serviceForm.nameFr}
-                    onChange={(e) => setServiceForm({ ...serviceForm, nameFr: e.target.value })}
-                    className="mt-0.5 h-9 w-full rounded-lg border border-sand bg-white px-3 text-xs focus:border-pine focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="text-[11px] font-semibold text-forest/70">🇺🇦 {t(locale, "admin.nameUk")}</label>
-                  <input
-                    type="text"
-                    value={serviceForm.nameUk}
-                    onChange={(e) => setServiceForm({ ...serviceForm, nameUk: e.target.value })}
-                    className="mt-0.5 h-9 w-full rounded-lg border border-sand bg-white px-3 text-xs focus:border-pine focus:outline-none"
-                  />
-                </div>
+              <div>
+                <label htmlFor="srv-dur" className="spa-label">
+                  {t(locale, "admin.durationMin")}
+                </label>
+                <input
+                  id="srv-dur"
+                  type="number"
+                  step="5"
+                  min="5"
+                  required
+                  value={serviceForm.durationMin}
+                  onChange={(e) => setServiceForm({ ...serviceForm, durationMin: parseInt(e.target.value) || 0 })}
+                  className="spa-input"
+                />
               </div>
 
-              {/* Trilingual Descriptions */}
-              <div className="space-y-2 rounded-2xl border border-sand/70 bg-cream/20 p-3">
-                <div className="text-xs font-bold text-forest">📝 Descriptions / Descriptions multilingues</div>
-                <div>
-                  <label className="text-[11px] font-semibold text-forest/70">🇬🇧 {t(locale, "admin.descEn")}</label>
-                  <textarea
-                    rows={2}
-                    value={serviceForm.descriptionEn}
-                    onChange={(e) => setServiceForm({ ...serviceForm, descriptionEn: e.target.value })}
-                    className="mt-0.5 w-full rounded-lg border border-sand bg-white p-2 text-xs focus:border-pine focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="text-[11px] font-semibold text-forest/70">🇫🇷 {t(locale, "admin.descFr")}</label>
-                  <textarea
-                    rows={2}
-                    value={serviceForm.descriptionFr}
-                    onChange={(e) => setServiceForm({ ...serviceForm, descriptionFr: e.target.value })}
-                    className="mt-0.5 w-full rounded-lg border border-sand bg-white p-2 text-xs focus:border-pine focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="text-[11px] font-semibold text-forest/70">🇺🇦 {t(locale, "admin.descUk")}</label>
-                  <textarea
-                    rows={2}
-                    value={serviceForm.descriptionUk}
-                    onChange={(e) => setServiceForm({ ...serviceForm, descriptionUk: e.target.value })}
-                    className="mt-0.5 w-full rounded-lg border border-sand bg-white p-2 text-xs focus:border-pine focus:outline-none"
-                  />
-                </div>
+              <div className="spa-surface spa-stack-xs">
+                <label htmlFor="srv-name-en" className="spa-label">
+                  {t(locale, "admin.nameEn")} *
+                </label>
+                <input
+                  id="srv-name-en"
+                  type="text"
+                  required
+                  value={serviceForm.nameEn}
+                  onChange={(e) => setServiceForm({ ...serviceForm, nameEn: e.target.value })}
+                  className="spa-input"
+                />
+                <label htmlFor="srv-name-fr" className="spa-label">
+                  {t(locale, "admin.nameFr")}
+                </label>
+                <input
+                  id="srv-name-fr"
+                  type="text"
+                  value={serviceForm.nameFr}
+                  onChange={(e) => setServiceForm({ ...serviceForm, nameFr: e.target.value })}
+                  className="spa-input"
+                />
+                <label htmlFor="srv-name-uk" className="spa-label">
+                  {t(locale, "admin.nameUk")}
+                </label>
+                <input
+                  id="srv-name-uk"
+                  type="text"
+                  value={serviceForm.nameUk}
+                  onChange={(e) => setServiceForm({ ...serviceForm, nameUk: e.target.value })}
+                  className="spa-input"
+                />
               </div>
 
-              {/* Live Preview */}
-              <div className="rounded-xl border border-sand/60 bg-white p-3">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-forest/50">{t(locale, "admin.preview")}</div>
-                <div className="mt-2 flex items-center gap-3">
-                  <span className="text-2xl">{serviceForm.icon || "💆"}</span>
-                  <div>
-                    <div className="text-xs font-bold text-forest">
-                      {tri(serviceForm.nameEn || "Treatment Name", serviceForm.nameFr, serviceForm.nameUk, locale)}
-                    </div>
-                    <div className="text-[11px] text-forest/60">
-                      {serviceForm.durationMin} min · <span className="font-semibold text-pine">{cad(serviceForm.basePrice)}</span> · <span className="capitalize">{serviceForm.category}</span>
-                    </div>
-                  </div>
-                </div>
+              <div className="spa-surface spa-stack-xs">
+                <label htmlFor="srv-desc-en" className="spa-label">
+                  {t(locale, "admin.descEn")}
+                </label>
+                <textarea
+                  id="srv-desc-en"
+                  rows={2}
+                  value={serviceForm.descriptionEn}
+                  onChange={(e) => setServiceForm({ ...serviceForm, descriptionEn: e.target.value })}
+                  className="spa-textarea"
+                />
+                <label htmlFor="srv-desc-fr" className="spa-label">
+                  {t(locale, "admin.descFr")}
+                </label>
+                <textarea
+                  id="srv-desc-fr"
+                  rows={2}
+                  value={serviceForm.descriptionFr}
+                  onChange={(e) => setServiceForm({ ...serviceForm, descriptionFr: e.target.value })}
+                  className="spa-textarea"
+                />
+                <label htmlFor="srv-desc-uk" className="spa-label">
+                  {t(locale, "admin.descUk")}
+                </label>
+                <textarea
+                  id="srv-desc-uk"
+                  rows={2}
+                  value={serviceForm.descriptionUk}
+                  onChange={(e) => setServiceForm({ ...serviceForm, descriptionUk: e.target.value })}
+                  className="spa-textarea"
+                />
               </div>
 
-              {/* Buttons */}
-              <div className="flex gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={closeServiceModal}
-                  className="flex h-11 flex-1 items-center justify-center rounded-full border border-sand bg-sand/30 text-xs font-bold text-forest transition hover:bg-sand/60"
-                >
+              <div style={{ display: "flex", gap: "var(--s-2)" }}>
+                <button type="button" onClick={closeServiceModal} className="spa-btn spa-btn--outline" style={{ flex: 1 }}>
                   {t(locale, "common.cancel")}
                 </button>
-                <button
-                  type="submit"
-                  disabled={serviceBusy}
-                  className="flex h-11 flex-1 items-center justify-center rounded-full bg-pine text-xs font-bold text-white shadow-sm transition hover:bg-forest disabled:opacity-60"
-                >
+                <button type="submit" disabled={serviceBusy} className="spa-btn" style={{ flex: 1 }}>
                   {serviceBusy ? t(locale, "admin.saving") : t(locale, "admin.save")}
                 </button>
               </div>
@@ -1104,12 +972,7 @@ export default function AdminDashboard({ locale }: { locale: Locale }) {
         </div>
       )}
 
-      {/* Notification Toast */}
-      {toast && (
-        <div className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-md rounded-2xl bg-forest px-4 py-3 text-center text-sm font-semibold text-cream shadow-xl md:bottom-8">
-          {toast}
-        </div>
-      )}
+      {toast && <div className="spa-toast">{toast}</div>}
     </div>
   );
 }

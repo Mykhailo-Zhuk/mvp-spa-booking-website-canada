@@ -1,6 +1,5 @@
 "use client";
 
-// "My bookings" list with PDF voucher re-download (US#2 Task 2.3 usable offline).
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { t, type Locale } from "@/lib/i18n";
@@ -8,10 +7,21 @@ import { cad, formatDateTime } from "@/lib/format";
 import { generateVoucherPdf } from "@/lib/demo/voucher";
 
 interface BookingRow {
-  id: string; bookingCode: string; status: string; createdAt: string;
-  service: string; serviceIcon: string; therapist: string; therapistEmoji: string;
-  startTime: string; endTime: string; basePrice: number; taxAmount: number; tipAmount: number;
-  totalPaid: number; taxRate: number;
+  id: string;
+  bookingCode: string;
+  status: string;
+  createdAt: string;
+  service: string;
+  serviceIcon: string;
+  therapist: string;
+  therapistEmoji: string;
+  startTime: string;
+  endTime: string;
+  basePrice: number;
+  taxAmount: number;
+  tipAmount: number;
+  totalPaid: number;
+  taxRate: number;
 }
 
 export default function BookingsList({ userId, locale }: { userId: string; locale: Locale }) {
@@ -40,36 +50,57 @@ export default function BookingsList({ userId, locale }: { userId: string; local
   };
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-xl font-bold">📅 {t(locale, "nav.bookings")}</h1>
+    <div className="spa-stack">
+      <h1>{t(locale, "nav.bookings")}</h1>
+
       {loading ? (
-        <div className="flex h-32 items-center justify-center text-forest/50"><span className="animate-spin text-2xl">⏳</span></div>
+        <div className="spa-box muted" style={{ paddingBlock: "48px", textAlign: "center" }}>
+          {t(locale, "common.loading")}
+        </div>
       ) : rows.length === 0 ? (
-        <div className="rounded-2xl border border-sand bg-white px-4 py-10 text-center text-sm text-forest/60">
-          {t(locale, "book.noBookings")} — <Link href={`/${locale}/services`} className="text-pine underline">{t(locale, "book.findTreatment")}</Link>
+        <div className="spa-surface spa-stack-sm" style={{ textAlign: "center", paddingBlock: "48px" }}>
+          <p className="muted">{t(locale, "book.noBookings")}</p>
+          <div>
+            <Link href={`/${locale}/services`} className="spa-btn">
+              {t(locale, "home.hero.cta")}
+            </Link>
+          </div>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="spa-stack-sm">
           {rows.map((b) => (
-            <div key={b.id} className="rounded-2xl border border-sand bg-white p-4">
-              <div className="flex items-center gap-3">
-                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sand text-2xl">{b.serviceIcon}</span>
-                <div className="min-w-0 flex-1">
-                  <div className="text-sm font-bold text-forest">{b.service}</div>
-                  <div className="text-xs text-forest/60">{b.therapistEmoji} {b.therapist} · {formatDateTime(b.startTime, locale)}</div>
+            <div key={b.id} className="spa-surface spa-stack-sm">
+              <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "var(--s-4)" }}>
+                <div>
+                  <h2 style={{ fontSize: "var(--t-card)", fontWeight: 500 }}>{b.service}</h2>
+                  <p className="t-small muted">
+                    {b.therapist} · {formatDateTime(b.startTime, locale)}
+                  </p>
                 </div>
-                <div className="text-right">
-                  <div className="text-sm font-bold text-pine">{cad(b.totalPaid)}</div>
-                  <div className={`text-[11px] font-semibold ${b.status === "confirmed" ? "text-moss" : "text-ember"}`}>{b.status}</div>
+                <div style={{ textAlign: "right" }}>
+                  <div className="spa-num" style={{ fontWeight: 500 }}>
+                    {cad(b.totalPaid)}
+                  </div>
+                  <span className="spa-tag" style={{ marginTop: "4px", textTransform: "capitalize" }}>
+                    {b.status}
+                  </span>
                 </div>
               </div>
-              <div className="mt-3 flex items-center justify-between border-t border-sand/60 pt-3">
-                <span className="text-[11px] font-mono text-forest/50">{b.bookingCode}</span>
-                <div className="flex gap-2">
-                  <button onClick={() => download(b)} className="h-10 rounded-full bg-forest px-4 text-xs font-bold text-cream">
-                    🎫 {t(locale, "book.downloadVoucher")}
-                  </button>
-                </div>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "var(--s-4)",
+                  borderTop: "1px solid var(--line)",
+                  paddingTop: "var(--s-3)",
+                  flexWrap: "wrap",
+                }}
+              >
+                <span className="mono t-label muted">{b.bookingCode}</span>
+                <button type="button" onClick={() => download(b)} className="spa-btn spa-btn--outline spa-btn--sm">
+                  {t(locale, "book.downloadVoucher")}
+                </button>
               </div>
             </div>
           ))}

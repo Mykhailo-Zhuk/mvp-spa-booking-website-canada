@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import BookingClient from "@/components/booking-client";
+import InnerFooter from "@/components/inner-footer";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { tri, type Locale } from "@/lib/i18n";
@@ -32,24 +33,36 @@ export default async function BookPage({
   const price = activeFlash ? slot.promotion!.discountedPrice : slot.price;
 
   return (
-    <BookingClient
-      slot={{
-        id: slot.id,
-        startTime: slot.startTime.toISOString(),
-        endTime: slot.endTime.toISOString(),
-        durationMin: slot.service.durationMin,
-        price,
-        originalPrice: activeFlash ? slot.price : null,
-        isFlashSale: !!activeFlash,
-        isBooked: slot.isBooked,
-        therapist: { name: slot.therapist.name, avatarEmoji: slot.therapist.avatarEmoji, gender: slot.therapist.gender },
-        service: { name: tri(slot.service.nameEn, slot.service.nameFr, slot.service.nameUk, locale), slug: slot.service.slug, icon: slot.service.icon, basePrice: slot.service.basePrice },
-      }}
-      user={{ id: user.id, name: user.name, email: user.email, province: user.province }}
-      locale={locale}
-      base={base}
-      initialProvince={query.province ?? user.province}
-      initialTip={query.tip === "15"}
-    />
+    <>
+      <main id="top" className="inner-main">
+        <div className="inner-wrap--narrow">
+          <BookingClient
+            slot={{
+              id: slot.id,
+              startTime: slot.startTime.toISOString(),
+              endTime: slot.endTime.toISOString(),
+              durationMin: slot.service.durationMin,
+              price,
+              originalPrice: activeFlash ? slot.price : null,
+              isFlashSale: !!activeFlash,
+              isBooked: slot.isBooked,
+              therapist: { name: slot.therapist.name, avatarEmoji: slot.therapist.avatarEmoji, gender: slot.therapist.gender },
+              service: {
+                name: tri(slot.service.nameEn, slot.service.nameFr, slot.service.nameUk, locale),
+                slug: slot.service.slug,
+                icon: slot.service.icon,
+                basePrice: slot.service.basePrice,
+              },
+            }}
+            user={{ id: user.id, name: user.name, email: user.email, province: user.province }}
+            locale={locale}
+            base={base}
+            initialProvince={query.province ?? user.province}
+            initialTip={query.tip === "15"}
+          />
+        </div>
+      </main>
+      <InnerFooter locale={locale} base={base} />
+    </>
   );
 }

@@ -11,10 +11,7 @@ export default function SignOutButton({ locale }: { locale: Locale }) {
     router.refresh();
   };
   return (
-    <button
-      onClick={signOut}
-      className="h-13 min-h-12 w-full rounded-full bg-white text-sm font-bold text-ember ring-1 ring-sand"
-    >
+    <button type="button" onClick={signOut} className="spa-btn spa-btn--outline spa-btn--full">
       {t(locale, "nav.signOut")}
     </button>
   );

@@ -1,11 +1,11 @@
-// US#2 (Девід) — package page: bilingual EN/FR content from DB (Task 2.1) +
-// included-items grid with tooltips (Task 2.2) + voucher entry (Task 2.3).
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import InclusionsGrid from "@/components/inclusions-grid";
+import InnerFooter from "@/components/inner-footer";
 import { prisma } from "@/lib/prisma";
 import { t, tri, type Locale } from "@/lib/i18n";
 import { cad, formatDate, formatTime } from "@/lib/format";
+import { packagePhoto } from "@/lib/photos";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +24,6 @@ export default async function PackagePage({
   });
   if (!pkg) notFound();
 
-  // A real package service row exists (seed) → find first free slot for the Book CTA.
   const pkgService = await prisma.service.findUnique({ where: { slug: `pkg-${pkg.slug}` } });
   const firstSlot = pkgService
     ? await prisma.slot.findFirst({
@@ -36,63 +35,102 @@ export default async function PackagePage({
 
   const title = tri(pkg.titleEn, pkg.titleFr, pkg.titleUk, locale);
   const description = tri(pkg.descriptionEn, pkg.descriptionFr, pkg.descriptionUk, locale);
+  const photo = packagePhoto(pkg.slug);
   const inclusions = pkg.inclusions.map((i) => ({
     id: i.id,
     icon: i.icon,
     name: tri(i.itemNameEn, i.itemNameFr, i.itemNameUk, locale),
-    tooltip: i.tooltip, // English tooltips (demo keeps tooltips EN)
+    tooltip: i.tooltip,
   }));
 
+  const highlighted = inclusions
+    .filter((i) => ["👘", "🚗", "🍵"].includes(i.icon))
+    .map((i) => i.name)
+    .join(" · ");
+
   return (
-    <div className="space-y-5">
-      <Link href={base} className="text-sm font-semibold text-pine">
-        ← {t(locale, "common.back")}
-      </Link>
-
-      {/* Hero */}
-      <section className="overflow-hidden rounded-3xl bg-forest px-6 py-8 text-cream">
-        <div className="flex items-center gap-4">
-          <span className="grid h-20 w-20 place-items-center rounded-3xl bg-cream/10 text-5xl">{pkg.imageEmoji}</span>
+    <>
+      <main id="top" className="inner-main">
+        <div className="inner-wrap spa-stack">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-moss">Quebec City · Winter</p>
-            <h1 className="text-2xl font-bold">{title}</h1>
-            <p className="mt-1 text-sm text-cream/70">{pkg.durationMin} min · {cad(pkg.price)}</p>
+            <Link href={base} className="spa-back">
+              <span aria-hidden="true">←</span>
+              <span>{t(locale, "common.back")}</span>
+            </Link>
           </div>
+
+          <div className="spa-split spa-split--even">
+            <div className="spa-surface spa-stack-sm">
+              <p className="t-label muted">
+                Banff, Alberta · {pkg.durationMin} {t(locale, "common.min")}
+              </p>
+              <h1>{title}</h1>
+              <p className="t-lead">{description}</p>
+              {locale === "fr" && (
+                <p className="t-small muted">Traduction approuvée par le spa — pas de traduction automatique.</p>
+              )}
+              <div style={{ paddingTop: "var(--s-4)", borderTop: "1px solid var(--line)" }}>
+                <div className="spa-kv">
+                  <span className="spa-kv__k">{t(locale, "price.base")}</span>
+                  <span className="spa-kv__v">{cad(pkg.price)} CAD</span>
+                </div>
+                <div className="spa-kv">
+                  <span className="spa-kv__k">{t(locale, "book.duration")}</span>
+                  <span className="spa-kv__v">
+                    {pkg.durationMin} {t(locale, "common.min")}
+                  </span>
+                </div>
+              </div>
+              {firstSlot ? (
+                <Link href={`${base}/book/${firstSlot.id}`} className="spa-btn spa-btn--full">
+                  {t(locale, "common.book")} · {cad(pkg.price)} — {formatDate(firstSlot.startTime, locale)},{" "}
+                  {formatTime(firstSlot.startTime)}
+                </Link>
+              ) : (
+                <p className="t-small muted">{t(locale, "catalog.noSlots")}</p>
+              )}
+            </div>
+
+            <div className="spa-hero-frame">
+              <img
+                src={photo.src}
+                srcSet={photo.srcSet}
+                sizes="(max-width: 959px) 100vw, 50vw"
+                width={photo.width}
+                height={photo.height}
+                alt={photo.alt[locale]}
+                style={photo.pos ? { objectPosition: photo.pos } : undefined}
+                data-source={photo.dataSource}
+                data-subject={photo.dataSubject}
+              />
+            </div>
+          </div>
+
+          <InclusionsGrid items={inclusions} locale={locale} />
+
+          {highlighted && (
+            <div className="spa-alert">
+              <strong>{t(locale, "pkg.ecoGreen")}</strong>
+              {highlighted}
+            </div>
+          )}
+
+          <div className="spa-box">
+            <span style={{ fontWeight: 500 }}>{t(locale, "common.notIncluded")}: </span>
+            <span className="muted">{t(locale, "pkg.notIncludedNote")}</span>
+          </div>
+
+          {firstSlot && (
+            <div>
+              <Link href={`${base}/book/${firstSlot.id}`} className="spa-btn spa-btn--full">
+                {t(locale, "common.book")} · {cad(pkg.price)} — {formatDate(firstSlot.startTime, locale)},{" "}
+                {formatTime(firstSlot.startTime)}
+              </Link>
+            </div>
+          )}
         </div>
-        <p className="mt-5 text-sm leading-relaxed text-cream/85">{description}</p>
-        {locale === "fr" && (
-          <p className="mt-2 text-[11px] text-cream/50">Traduction approuvée par le spa — pas de traduction automatique.</p>
-        )}
-      </section>
-
-      {/* Inclusions (Task 2.2) */}
-      <InclusionsGrid items={inclusions} locale={locale} />
-
-      {/* Green banner — plan acceptance: "✅ Включено: 2 халати, безкоштовний паркінг, чай з імбиром" */}
-      <div className="rounded-2xl border-2 border-moss bg-moss/10 px-4 py-3 text-sm font-semibold text-forest">
-        ✅ {t(locale, "pkg.ecoGreen")}
-        {inclusions
-          .filter((i) => ["👘", "🚗", "🍵"].includes(i.icon))
-          .map((i) => i.name)
-          .join(" · ")}
-      </div>
-
-      {/* Paid separately — plan: David hates hidden extras */}
-      <div className="rounded-2xl border border-ember/30 bg-ember/5 px-4 py-3 text-sm text-forest/80">
-        <span className="font-semibold text-ember">💡 {t(locale, "common.notIncluded")}:</span> {t(locale, "pkg.notIncludedNote")}
-      </div>
-
-      {/* Book CTA (flows into US#1 booking + US#2 voucher) */}
-      {firstSlot ? (
-        <Link
-          href={`${base}/book/${firstSlot.id}`}
-          className="flex h-14 items-center justify-center rounded-full bg-ember text-base font-bold text-white"
-        >
-          {t(locale, "common.book")} · {cad(pkg.price)} — {formatDate(firstSlot.startTime, locale)}, {formatTime(firstSlot.startTime)}
-        </Link>
-      ) : (
-        <p className="text-center text-sm text-forest/50">{t(locale, "catalog.noSlots")}</p>
-      )}
-    </div>
+      </main>
+      <InnerFooter locale={locale} base={base} />
+    </>
   );
 }
