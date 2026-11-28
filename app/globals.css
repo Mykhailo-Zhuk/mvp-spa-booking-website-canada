@@ -6,16 +6,66 @@
    Never overrides .btn transform/transition (owned by /assets/motion/motion.css).
    ============================================================================ */
 
-/* --- Place homepage: hero bottom band alignment (even gap to #visit) --- */
-@media (min-width: 1024px) {
-  .hero--place > .wrap > .hero-text {
-    display: flex;
-    align-items: flex-end;
-    padding-bottom: var(--s-4);
-  }
-  #treatments .offer-grid {
-    flex: 1 1 0;
+/* --- Place homepage: tight vertical rhythm (no 100svh/100lvh dead space) --- */
+main > .hero.hero--place {
+  height: auto;
+  min-height: 0;
+  padding-bottom: clamp(48px, 5.5vw, 80px);
+}
+main > .hero.hero--place > .wrap {
+  height: auto;
+}
+main > section:not(.hero):not([data-moment="photo-chapters"]),
+footer.closing {
+  height: auto;
+  min-height: 0;
+  padding-block: clamp(48px, 5.5vw, 80px);
+}
+main > section:not(.hero):not([data-moment="photo-chapters"]) > :is(.wrap, .container),
+footer.closing > .wrap {
+  height: auto;
+}
+main > section#ritual[data-moment="photo-chapters"]:not(.is-live) {
+  height: auto;
+  min-height: 0;
+  padding-block: clamp(48px, 5.5vw, 80px);
+}
+main > section#ritual[data-moment="photo-chapters"].is-live {
+  height: 175svh;
+  min-height: 0;
+  padding: 0;
+}
+footer.closing > .wrap {
+  grid-template-rows: auto auto;
+  row-gap: var(--s-7);
+}
+footer.closing .closing__cta > .close__media {
+  flex: none;
+  height: clamp(200px, 26vw, 320px);
+  min-height: 0;
+}
+@media (max-width: 639px) {
+  main > .hero.hero--place {
+    height: auto;
     min-height: 0;
+    padding-bottom: 40px;
+  }
+  main > section:not(.hero):not([data-moment="photo-chapters"]),
+  main > section#ritual[data-moment="photo-chapters"]:not(.is-live),
+  footer.closing {
+    height: auto;
+    min-height: 0;
+    padding-block: 40px;
+  }
+  footer.closing:has(> .wrap > .closing__cta > .close__media) {
+    --hm: 1;
+  }
+  footer.closing:has(> .wrap > .closing__cta > .close__media) > .wrap {
+    grid-template-rows: auto auto;
+    row-gap: var(--s-6);
+  }
+  footer.closing .closing__cta > .close__media {
+    height: clamp(180px, 48vw, 240px);
   }
 }
 
@@ -126,9 +176,6 @@
   align-self: start;
 }
 @media (min-width: 640px) and (max-width: 1023px) {
-  #treatments {
-    --h: 2;
-  }
   #treatments .offer-grid > .offer-col {
     grid-column: 1 / -1;
   }
@@ -140,9 +187,6 @@
   }
 }
 @media (max-width: 639px) {
-  #treatments {
-    --hm: 2;
-  }
   #treatments .section-head {
     margin-bottom: var(--s-5);
   }
@@ -288,16 +332,6 @@
   width: min(360px, 92vw);
   background: var(--bg);
   border: 1px solid var(--line-strong);
-}
-
-/* --- Tablet rhythm adjustment when stacking needs 2 screens --- */
-@media (min-width: 640px) and (max-width: 1023px) {
-  #treatments {
-    --h: 2;
-  }
-  #packages {
-    --h: 1;
-  }
 }
 
 /* ============================================================================
