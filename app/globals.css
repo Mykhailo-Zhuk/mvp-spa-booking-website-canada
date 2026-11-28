@@ -25,6 +25,10 @@ main > section:not(.hero):not([data-moment="photo-chapters"]) > :is(.wrap, .cont
 footer.closing > .wrap {
   height: auto;
 }
+main > :is(section, .section):not(.hero) > .wrap > .fill {
+  flex: 0 0 auto;
+  min-height: auto;
+}
 main > section#ritual[data-moment="photo-chapters"]:not(.is-live) {
   height: auto;
   min-height: 0;
